@@ -38,12 +38,12 @@ interface AppContextType {
 }
 
 export function formatBeneficiaryAccountName(rawAccountName?: string, userFullName?: string): string {
-  const PREFIX = 'ABBA KANO INVESTMENTS LMITED- ';
+  const PREFIX = 'TECHBOYCOPY- '; // BRAND-CONFIG: final registered account-holder name pending owner input (docs/LAUNCH_CHECKLIST.md)
   const raw = (rawAccountName || '').trim();
   if (raw) {
     const namePart = raw
       .replace(/^ABBA\s*KANO\s*INVESTMENTS?\s*(?:LIMITED|LMITED)?\s*[-–:]*\s*/i, '')
-      .replace(/^AbbaKano\s*[-–:]*\s*/i, '')
+      .replace(/^(?:TBC\s*VTU|TECHBOYCOPY|AbbaKano)\s*[-–:]*\s*/i, '')
       .replace(/\s*\([^)]*\)$/, '')
       .trim();
     const first = namePart.split(/\s+/)[0] || '';
@@ -193,7 +193,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     []
   );
 
-  // ── Fetch live data from backend (throttled) ─────────────────────────────
+  // ── Fetch live data from backend (throttled) ─────────────────────────
   const refreshData = useCallback(async (force = false) => {
     if (!user || !isApiConfigured()) return;
     const now = Date.now();
@@ -226,7 +226,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (err) {
       if (err instanceof ApiError && err.status === 503) {
         // Backend not configured yet — keep previous state; do not fake data.
-        console.warn('[abbakano] backend not configured yet');
+        console.warn('[tbc-vtu] backend not configured yet');
       }
       // Keep previous state on other errors
     } finally {

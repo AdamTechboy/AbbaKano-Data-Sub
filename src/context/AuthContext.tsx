@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { BRAND, brandAliasEmail } from '@/constants/brand';
 import * as Linking from 'expo-linking';
 import { supabase, extractFunctionError } from '@/lib/supabase';
 import { api, apiData, ApiError, isApiConfigured, getApiConfigError } from '@/lib/api';
@@ -54,7 +55,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 function isSyntheticEmail(email?: string | null): boolean {
   if (!email) return false;
-  return email.endsWith('@abbakano.com') || email.endsWith('@abbakano.internal');
+  return email.endsWith(`@${BRAND.aliasEmailDomain}`) || email.endsWith('@tbcvtu.internal');
 }
 
 function mapUser(user: {
@@ -188,7 +189,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanPhone = normalizedIdentifier.replace(/\D/g, '');
       if (cleanPhone) {
         const fallbackRes = await supabase.auth.signInWithPassword({
-          email: `${cleanPhone.slice(-10)}@abbakano.com`,
+          email: brandAliasEmail(cleanPhone.slice(-10)),
           password,
         });
         if (fallbackRes.data?.user) {
@@ -209,7 +210,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const biometricLogin = useCallback(async () => {
-    await authenticateBiometric('Sign in to AbbaKano');
+    await authenticateBiometric('Sign in to TBC VTU');
     const credentials = await getBiometricLogin();
     if (!credentials) throw new Error('Sign in with your email and password once before using biometrics.');
     const normalizedIdentifier = credentials.identifier.trim();
@@ -221,7 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanPhone = normalizedIdentifier.replace(/\D/g, '');
       if (cleanPhone) {
         const fallbackRes = await supabase.auth.signInWithPassword({
-          email: `${cleanPhone.slice(-10)}@abbakano.com`,
+          email: brandAliasEmail(cleanPhone.slice(-10)),
           password: credentials.password,
         });
         if (fallbackRes.data?.user) {
@@ -271,7 +272,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let { data, error } = await supabase.auth.signInWithPassword(signInCredentials);
     if (error && !rawEmail) {
       const fallbackRes = await supabase.auth.signInWithPassword({
-        email: `${cleanPhone.slice(-10)}@abbakano.com`,
+        email: brandAliasEmail(cleanPhone.slice(-10)),
         password: payload.password,
       });
       if (fallbackRes.data?.user) {
