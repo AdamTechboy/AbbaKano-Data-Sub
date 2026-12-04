@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { brandAliasEmail } from '@/lib/brand';
 import { registerSchema } from '@/server/validation/schemas';
 import { ok, fail } from '@/server/api/response';
 import { rateLimit, RateLimits } from '@/server/security/rate-limit';
@@ -25,7 +26,7 @@ export const dynamic = 'force-dynamic';
  *     new user, still guarded) and settles a configured registration reward
  *  5. hashes and stores the transaction PIN (server-side only)
  *
- * Phone-only customers get a deterministic alias email `<digits>@abbakano.com`
+ * Phone-only customers get a deterministic alias email on BRAND.aliasEmailDomain
  * (Supabase Auth requires an email) — the same scheme the mobile and web
  * login flows already use as a fallback.
  */
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
 
   const admin = getSupabaseAdmin();
   const cleanPhoneDigits = phone.replace(/\D/g, '').slice(-10);
-  const effectiveEmail = email || `${cleanPhoneDigits}@abbakano.com`;
+  const effectiveEmail = email || brandAliasEmail(cleanPhoneDigits);
 
   // Pre-checks for friendlier errors (auth errors come back generic otherwise).
   const phoneTaken = await queryOne(`SELECT id FROM profiles WHERE phone = $1 LIMIT 1`, [phone]);

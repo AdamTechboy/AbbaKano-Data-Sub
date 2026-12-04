@@ -1,8 +1,8 @@
 {
-  "name": "abbakano-platform",
+  "name": "tbc-vtu-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "AbbaKano VTU platform - customer website, agent portal and administrator dashboard (Next.js + PostgreSQL/Supabase)",
+  "description": "TBC VTU platform by TECHBOYCOPY - customer website, agent portal and administrator dashboard (Next.js + PostgreSQL/Supabase)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

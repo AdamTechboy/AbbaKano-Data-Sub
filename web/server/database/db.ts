@@ -12,7 +12,7 @@ import { env, configStatus } from '@/server/config/env';
 
 declare global {
   // eslint-disable-next-line no-var
-  var __abbakanoPool: Pool | undefined;
+  var __tbcVtuPool: Pool | undefined;
 }
 
 export class DatabaseNotConfiguredError extends Error {
@@ -26,8 +26,8 @@ function getPool(): Pool {
   if (!configStatus.database) {
     throw new DatabaseNotConfiguredError();
   }
-  if (!global.__abbakanoPool) {
-    global.__abbakanoPool = new Pool({
+  if (!global.__tbcVtuPool) {
+    global.__tbcVtuPool = new Pool({
       connectionString: env.databaseUrl,
       max: 5,
       idleTimeoutMillis: 30_000,
@@ -36,11 +36,11 @@ function getPool(): Pool {
         ? false
         : { rejectUnauthorized: false },
     });
-    global.__abbakanoPool.on('error', (err) => {
+    global.__tbcVtuPool.on('error', (err) => {
       console.error('[db] idle client error:', err.message);
     });
   }
-  return global.__abbakanoPool;
+  return global.__tbcVtuPool;
 }
 
 export async function query<T extends QueryResultRow = QueryResultRow>(

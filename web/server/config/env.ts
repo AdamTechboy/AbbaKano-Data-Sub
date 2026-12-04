@@ -75,7 +75,7 @@ export function warnMissingConfigOnce(): void {
   if (!configStatus.paystack) missing.push('PAYSTACK_SECRET_KEY (wallet funding disabled)');
   if (missing.length > 0) {
     console.warn(
-      `[abbakano] Missing environment configuration: ${missing.join(', ')}. ` +
+      `[tbc-vtu] Missing environment configuration: ${missing.join(', ')}. ` +
         'Affected API endpoints will return SETUP_REQUIRED until these are configured.'
     );
   }

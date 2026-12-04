@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { BRAND } from '@/lib/brand';
 import { ok, fail } from '@/server/api/response';
 import { requireUser, isResponse } from '@/server/auth/guards';
 import { fundWalletSchema } from '@/server/validation/schemas';
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
     const callback = callbackUrl || `${env.appUrl}/wallet?payment=callback`;
     const payment = await initializePayment({
       userId: auth.subject.id,
-      email: auth.subject.email || 'customer@abbakano.com',
+      email: auth.subject.email || `customer@${BRAND.aliasEmailDomain}`,
       amountKobo: amount,
       callbackUrl: callback,
       metadata: { userId: auth.subject.id, kind: 'wallet_funding' },

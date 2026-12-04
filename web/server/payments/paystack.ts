@@ -1,4 +1,5 @@
 import { createHmac } from 'crypto';
+import { BRAND } from '@/lib/brand';
 import { env, configStatus } from '@/server/config/env';
 import { queryOne, query } from '@/server/database/db';
 import { newReference } from '@/server/wallet/wallet-service';
@@ -64,7 +65,7 @@ export async function initializePayment(opts: {
   const payload = await paystackFetch('/transaction/initialize', {
     method: 'POST',
     body: JSON.stringify({
-      email: opts.email || 'customer@abbakano.com',
+      email: opts.email || `customer@${BRAND.aliasEmailDomain}`,
       amount: opts.amountKobo,
       reference,
       callback_url: opts.callbackUrl,
