@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0006
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0006
 -- Financial functions: wallet movements, ledger posting, triggers, platform
 -- accounts. All balance changes flow through wallet_debit / wallet_credit,
 -- which lock the wallet row (SELECT … FOR UPDATE) inside the caller's
@@ -221,15 +221,15 @@ create or replace function handle_new_user() returns trigger as $$
 declare
   v_code text;
 begin
-  -- Generate a unique referral code (ABK + 6 unambiguous chars).
-  v_code := 'ABK' || substr(
+  -- Generate a unique referral code (TBC + 6 unambiguous chars).
+  v_code := 'TBC' || substr(
     translate(
       encode(gen_random_bytes(8), 'base64'),
       '/+=0189OoIi1l', 'ABCDEFGHJKMNPQRSTUVWXYZ'
     ), 1, 6
   );
   while exists (select 1 from profiles where referral_code = v_code) loop
-    v_code := 'ABK' || substr(
+    v_code := 'TBC' || substr(
       translate(encode(gen_random_bytes(8), 'base64'), '/+=0189OoIi1l', 'ABCDEFGHJKMNPQRSTUVWXYZ'),
       1, 6
     );

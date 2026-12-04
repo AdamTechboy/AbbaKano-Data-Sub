@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0005
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0005
 -- Agents, commissions, referrals, KYC, admin roles.
 -- ═══════════════════════════════════════════════════════════════════════════
 

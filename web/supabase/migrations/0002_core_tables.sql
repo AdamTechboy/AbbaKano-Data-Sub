@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0002
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0002
 -- Core identity, wallet and ledger tables.
 -- All monetary amounts are BIGINT kobo (₦1 = 100 kobo). Never floats.
 -- ═══════════════════════════════════════════════════════════════════════════

@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0004
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0004
 -- Commerce: VTU transactions, payments, withdrawals, virtual accounts.
 -- ═══════════════════════════════════════════════════════════════════════════
 

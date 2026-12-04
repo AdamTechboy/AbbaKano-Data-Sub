@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0007
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0007
 -- Row Level Security.
 --
 -- The Node.js backend connects with the service role / direct PostgreSQL

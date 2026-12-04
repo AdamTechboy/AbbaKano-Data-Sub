@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0008 (seed — DEVELOPMENT DEFAULTS)
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0008 (seed — DEVELOPMENT DEFAULTS)
 --
 -- ⚠️  PLACEHOLDER PRICES: every price below is a development default. Before
 -- going live, review every price in Admin → Catalogue and set your real

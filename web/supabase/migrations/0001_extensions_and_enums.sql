@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0001
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0001
 -- Extensions and enumerations.
 -- Apply with the Supabase SQL editor or `supabase db push` (see docs/SUPABASE_SETUP.md).
 -- ═══════════════════════════════════════════════════════════════════════════

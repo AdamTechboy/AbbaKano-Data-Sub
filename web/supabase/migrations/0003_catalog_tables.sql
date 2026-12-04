@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- AbbaKano VTU Platform — Migration 0003
+-- TBC VTU Platform (TECHBOYCOPY) — Migration 0003
 -- Service catalogue: networks, biller products, data plans, pricing rules,
 -- agent levels. Prices here are admin-managed; seed values are development
 -- placeholders (see 0008 seed) and MUST be reviewed before going live.
