@@ -16,7 +16,7 @@
       ]
     }
   },
-  "include": [
+  "exclude": ["node_modules", "web", "docs", "**/*.test.ts", "**/_tests/**/*.*(ts|js|tsx)"], "include": [
     "**/*.ts",
     "**/*.tsx",
     ".expo/types/**/*.ts",

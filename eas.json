@@ -6,16 +6,15 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:3000"
+      }
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      },
-      "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://fwzxawgkgatchfzmullf.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_VR_VimPG87dnGL8v98OkWA_9gQffeR1"
       }
     },
     "production": {
@@ -23,13 +22,12 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true",
-        "EXPO_PUBLIC_SUPABASE_URL": "https://fwzxawgkgatchfzmullf.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_VR_VimPG87dnGL8v98OkWA_9gQffeR1"
+        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
       }
     }
   },
   "submit": {
     "production": {}
-  }
+  },
+  "_comment": "EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY and EXPO_PUBLIC_API_URL must be provided as EAS secrets (eas secret:create) or in eas.json env per-profile. They are intentionally NOT hardcoded here — see docs/MOBILE_BUILD.md."
 }

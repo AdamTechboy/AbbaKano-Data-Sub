@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { TransactionStatus } from '@/constants/mockData';
+import { TransactionStatus } from '@/types/records';
 import { PaletteType, Rounded, Spacing } from '@/constants/theme';
 import { useApp } from '@/context/AppContext';
 
