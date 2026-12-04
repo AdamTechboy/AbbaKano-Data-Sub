@@ -13,7 +13,7 @@ import {
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaletteType, Rounded, Spacing, Typography } from '@/constants/theme';
 import { useApp } from '@/context/AppContext';
-import { TransactionRecord } from '@/constants/mockData';
+import { TransactionRecord } from '@/types/records';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 
 type FilterCategory = 'All' | 'Data' | 'Airtime' | 'Wallet Deposits' | 'Electricity';

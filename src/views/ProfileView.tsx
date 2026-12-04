@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Alert, View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { Alert, View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Rounded, Spacing, Typography } from '@/constants/theme';
 import { useApp, useTheme } from '@/context/AppContext';
@@ -44,6 +44,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [appLock, setAppLock] = useState(true);
   const [hasPin, setHasPin] = useState(true);
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePin, setDeletePin] = useState('');
 
   React.useEffect(() => {
     let mounted = true;
@@ -155,31 +157,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setShowLegalModal(true);
     }
     else if (id === 'delete_account') {
-      Alert.alert(
-        'Delete your account?',
-        'This permanently removes your AbbaKano account and signs you out. Some transaction records may need to be retained for legal or accounting purposes. This action cannot be undone.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Delete Account',
-            style: 'destructive',
-            onPress: () => {
-              void (async () => {
-                setDeletingAccount(true);
-                try {
-                  await deleteAccount();
-                } catch (error) {
-                  Alert.alert(
-                    'Account deletion failed',
-                    error instanceof Error ? error.message : 'Please try again or contact support.',
-                  );
-                  setDeletingAccount(false);
-                }
-              })();
-            },
-          },
-        ],
-      );
+      // Account deletion requires the transaction PIN (verified server-side).
+      setDeletePin('');
+      setShowDeleteModal(true);
     }
     else if (id === 'logout') {
       setShowSignOutModal(true);
@@ -353,9 +333,83 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         onClose={() => setShowLegalModal(false)}
         initialTab={legalTab}
       />
+      <Modal
+        visible={showDeleteModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDeleteModal(false)}
+      >
+        <View style={deleteStyles.backdrop}>
+          <View style={deleteStyles.sheet}>
+            <MaterialIcons name="warning" size={32} color="#dc2626" />
+            <Text style={[deleteStyles.title, { color: T.text }]}>Delete your account?</Text>
+            <Text style={[deleteStyles.body, { color: T.textSecondary }]}>
+              This permanently closes your AbbaKano account and signs you out. Financial records may be
+              retained for legal or accounting purposes. This action cannot be undone.
+            </Text>
+            <TextInput
+              style={[deleteStyles.pinInput, { borderColor: T.border, color: T.text }]}
+              placeholder="Transaction PIN"
+              placeholderTextColor={T.textSecondary}
+              secureTextEntry
+              keyboardType="number-pad"
+              maxLength={6}
+              value={deletePin}
+              onChangeText={(v) => setDeletePin(v.replace(/[^0-9]/g, ''))}
+            />
+            <View style={deleteStyles.actions}>
+              <Pressable
+                style={[deleteStyles.button, deleteStyles.cancelButton]}
+                onPress={() => setShowDeleteModal(false)}
+                disabled={deletingAccount}
+              >
+                <Text style={[deleteStyles.buttonText, { color: T.text }]}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[deleteStyles.button, deleteStyles.deleteButton]}
+                disabled={deletingAccount || deletePin.length < 4}
+                onPress={() => {
+                  void (async () => {
+                    setDeletingAccount(true);
+                    try {
+                      await deleteAccount(deletePin);
+                    } catch (error) {
+                      Alert.alert(
+                        'Account deletion failed',
+                        error instanceof Error ? error.message : 'Please try again or contact support.',
+                      );
+                      setDeletingAccount(false);
+                      return;
+                    }
+                    setShowDeleteModal(false);
+                    setDeletingAccount(false);
+                  })();
+                }}
+              >
+                <Text style={[deleteStyles.buttonText, { color: '#fff' }]}>
+                  {deletingAccount ? 'Deleting…' : 'Delete Account'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 };
+
+const deleteStyles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
+  sheet: { width: '100%', maxWidth: 420, borderRadius: Rounded.lg, backgroundColor: '#fff', padding: Spacing.four, gap: Spacing.three },
+  title: { fontSize: 18, fontWeight: '700' },
+  body: { fontSize: 13, lineHeight: 19 },
+  pinInput: { borderWidth: 1, borderRadius: Rounded.md, paddingVertical: 12, paddingHorizontal: 14, fontSize: 16, letterSpacing: 6 },
+  actions: { flexDirection: 'row', gap: Spacing.two },
+  button: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: Rounded.md },
+  cancelButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#cbd5e1' },
+  deleteButton: { backgroundColor: '#dc2626' },
+  buttonText: { fontSize: 14, fontWeight: '700' },
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

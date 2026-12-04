@@ -23,6 +23,7 @@ export const ReferEarnView: React.FC<ReferEarnViewProps> = ({ onBackPress }) => 
 
   const cleanPhone = user.phone.replace(/[^0-9]/g, '');
   const normalizedPhone = cleanPhone.startsWith('234') && cleanPhone.length > 10 ? '0' + cleanPhone.slice(3) : cleanPhone;
+  // Prefer the platform-issued referral code (ABK…); fall back to phone number.
   const REFERRAL_CODE = user.referralCode || normalizedPhone || user.phone;
   const UNCLAIMED_BALANCE = referralCommissionBalance;
   const TOTAL_BONUS = user.referralEarnings || 0;
@@ -44,7 +45,7 @@ export const ReferEarnView: React.FC<ReferEarnViewProps> = ({ onBackPress }) => 
     {
       step: '3',
       title: 'Unlock Referral Rewards',
-      body: 'You receive ₦100 instantly into your commission balance!',
+      body: 'Your reward is credited straight into your wallet as soon as it qualifies!',
     },
   ];
 
@@ -55,7 +56,7 @@ export const ReferEarnView: React.FC<ReferEarnViewProps> = ({ onBackPress }) => 
   const handleShareLink = async () => {
     try {
       await Share.share({
-        message: `Join me on AbbaKano Data Sub! Buy cheap MTN, Airtel, Glo & 9mobile data instantly. Use my registered phone number (${REFERRAL_CODE}) as your referral code and get ₦100 bonus on your first purchase. Download here: https://abbakano.com/r/${REFERRAL_CODE.replace(/\s/g, '')}`,
+        message: `Join me on AbbaKano Data Sub! Buy cheap MTN, Airtel, Glo & 9mobile data instantly. Use my referral code when you sign up. Download here: https://abbakano.com/r/${REFERRAL_CODE.replace(/\s/g, '')}`,
       });
     } catch {
       // ignore
@@ -63,14 +64,15 @@ export const ReferEarnView: React.FC<ReferEarnViewProps> = ({ onBackPress }) => 
   };
 
   const handleTransferToWallet = async () => {
-    if (UNCLAIMED_BALANCE <= 0) {
-      Alert.alert('No Balance', 'You have no unclaimed balance to transfer.');
-      return;
-    }
-    const success = await withdrawCommission();
-    if (success) {
-      Alert.alert('Transfer Successful', `₦${UNCLAIMED_BALANCE.toLocaleString()} has been added to your main wallet.`);
-    }
+    // Referral rewards are settled directly into the wallet by the backend —
+    // this simply refreshes your balances.
+    await withdrawCommission();
+    Alert.alert(
+      'Wallet Updated',
+      UNCLAIMED_BALANCE > 0
+        ? `Your referral rewards (₦${UNCLAIMED_BALANCE.toLocaleString()}) are already included in your wallet balance.`
+        : 'Your referral rewards are credited directly to your wallet when they settle.'
+    );
   };
 
   return (

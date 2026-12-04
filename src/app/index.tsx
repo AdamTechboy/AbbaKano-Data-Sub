@@ -37,7 +37,8 @@ import { ForgotPasswordView } from '@/views/ForgotPasswordView';
 import { CheckoutSheet } from '@/components/modals/CheckoutSheet';
 import { PinAuthModal } from '@/components/modals/PinAuthModal';
 import { saveBiometricTransactionPin, isAppLockEnabled } from '@/services/biometricService';
-import { supabase, extractFunctionError } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api';
 import { ReceiptModal } from '@/components/modals/ReceiptModal';
 
 type AuthState = 'authenticated' | 'welcome' | 'login' | 'register' | 'pin_setup' | 'forgot_password';
@@ -277,11 +278,8 @@ export default function App() {
             if (changingPin && currentPin) {
               body.currentPin = currentPin;
             }
-            const { error } = await supabase.functions.invoke('update-transaction-pin', { body });
-            if (error) {
-              const errorMsg = await extractFunctionError(error, 'Could not save your transaction PIN.');
-              throw new Error(errorMsg);
-            }
+            await api.patchData('/api/v1/auth/pin', body);
+            // (the backend verifies currentPin when changing an existing PIN)
             await saveBiometricTransactionPin(pin);
             setChangingPin(false);
             setActiveTab('home');
