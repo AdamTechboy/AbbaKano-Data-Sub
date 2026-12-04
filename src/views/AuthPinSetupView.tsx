@@ -132,7 +132,7 @@ export const AuthPinSetupView: React.FC<AuthPinSetupViewProps> = ({
           {stage === 'current'
             ? 'Enter your current 4-digit PIN to continue'
             : stage === 'setup'
-            ? 'Set up a 4-digit PIN to secure your AbbaKano wallet'
+            ? 'Set up a 4-digit PIN to secure your TBC VTU wallet'
             : 'Re-enter your 4-digit PIN to confirm'}
         </Text>
       </View>

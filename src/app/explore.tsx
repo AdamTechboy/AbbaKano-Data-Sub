@@ -186,7 +186,7 @@ export default function ExploreScreen() {
           <Text style={styles.ribbonTitle}>ALL NETWORK & CABLE PROVIDER LOGOS</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.logoScrollRow}>
             {[
-              { label: 'AbbaKano', logo: SCREEN_ASSETS.logoEmblem },
+              { label: 'TBC', logo: SCREEN_ASSETS.logoEmblem },
               { label: 'MTN', logo: SCREEN_ASSETS.mtnLogo },
               { label: 'Airtel', logo: SCREEN_ASSETS.airtelLogo },
               { label: 'Glo', logo: SCREEN_ASSETS.gloLogo },
