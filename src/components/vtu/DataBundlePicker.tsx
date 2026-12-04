@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -167,7 +167,7 @@ export const DataBundlePicker: React.FC<DataBundlePickerProps> = ({
   }, [selectedNetwork]);
 
   const category = dataType === 'CORPORATE' ? 'GIFTING' : dataType;
-  const availablePlans = plans.filter((plan) => plan.planType.toUpperCase() === category);
+  const availablePlans = plans.filter((plan) => (plan.planType || plan.type || '').toUpperCase() === category);
   const activePlan = (selectedPlanId && availablePlans.find((p) => p.id === selectedPlanId)) || availablePlans[0];
   const netConfig = TELCO_NETWORKS[selectedNetwork];
 

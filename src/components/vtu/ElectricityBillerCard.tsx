@@ -6,7 +6,7 @@ import { FormInput } from '@/components/common/FormInput';
 import { Button } from '@/components/common/Button';
 import { useCheckout } from '@/context/CheckoutContext';
 import { useApp } from '@/context/AppContext';
-import { supabase, extractFunctionError } from '@/lib/supabase';
+import { api, ApiError, isApiConfigured } from '@/lib/api';
 
 const ELECTRICITY_DISCOS = [
   { id: 'aedc', code: 'AEDC', name: 'Abuja Electricity' },
@@ -62,27 +62,24 @@ export const ElectricityBillerCard: React.FC = () => {
 
     void (async () => {
       try {
-        const { data, error } = await supabase.functions.invoke<{
-          customerName?: string;
-          selectionToken?: string;
-          message?: string;
-        }>('electricity-services', {
-          body: {
-            action: 'verify-meter',
-            provider: selectedDisCo.code,
-            meterNumber: rawMeter,
-          },
-        });
+        // Customer verification needs a configured VTU provider. The API
+        // answers honestly when it is unavailable, and the purchase can still
+        // proceed without it (the final price is computed server-side).
+        const data: { available: boolean; sandbox?: boolean; customerName?: string | null; selectionToken?: string | null; message?: string } = isApiConfigured()
+          ? await api.postData<{
+              available: boolean;
+              sandbox?: boolean;
+              customerName?: string | null;
+              selectionToken?: string | null;
+              message?: string;
+            }>('/api/v1/services/verify-customer', {
+              service: 'electricity',
+              provider: selectedDisCo.code,
+              meterNumber: rawMeter,
+            }).catch((err: unknown) => (err instanceof ApiError ? { available: false, message: err.message } : { available: false, message: 'Network error verifying meter.' }))
+          : { available: false, message: 'API is not configured for this build.' };
 
         if (cancelled) return;
-
-        if (error) {
-          const readable = await extractFunctionError(error, 'Could not verify electricity meter.');
-          setVerifiedCustomer(null);
-          setPlanToken(null);
-          setErrorMessage(readable);
-          return;
-        }
 
         if (data?.customerName) {
           setVerifiedCustomer(data.customerName);
@@ -91,7 +88,8 @@ export const ElectricityBillerCard: React.FC = () => {
         } else {
           setVerifiedCustomer(null);
           setPlanToken(null);
-          setErrorMessage(data?.message || 'DisCo did not return customer details for this meter.');
+          // Non-blocking: the user may still buy; verification is optional.
+          setErrorMessage(data?.message || 'Meter verification is unavailable — you can still purchase.');
         }
       } catch (err: any) {
         if (!cancelled) {
@@ -116,7 +114,6 @@ export const ElectricityBillerCard: React.FC = () => {
     const rawMeter = meterNumber.replace(/\D/g, '');
     if (isNaN(numAmount) || numAmount < 500) return;
     if (rawMeter.length < 10) return;
-    if (!verifiedCustomer || !planToken) return;
 
     startCheckout({
       type: 'ELECTRICITY',
@@ -129,7 +126,8 @@ export const ElectricityBillerCard: React.FC = () => {
       network: selectedDisCo.code as any,
       meterNumber: rawMeter,
       meterType: meterType.toLowerCase(),
-      planToken,
+      // planToken is optional: server-side pricing is authoritative.
+      planToken: planToken || undefined,
       onSuccess: clearInputs,
     });
   };

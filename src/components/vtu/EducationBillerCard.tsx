@@ -14,7 +14,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useApp } from '@/context/AppContext';
 import { useCheckout } from '@/context/CheckoutContext';
 import { Rounded, Spacing, Typography } from '@/constants/theme';
-import { supabase, extractFunctionError } from '@/lib/supabase';
+import { isApiConfigured } from '@/lib/api';
 import { SCREEN_ASSETS } from '../../../assets/screenAssets';
 
 function getExamLogo(slugOrName: string) {
@@ -34,6 +34,26 @@ interface EducationExam {
   name: string;
   products: EducationProduct[];
 }
+
+// Static exam catalogue (display prices are placeholders; the backend
+// computes the authoritative price at purchase time).
+const STATIC_EXAMS: EducationExam[] = [
+  {
+    slug: 'waec',
+    name: 'WAEC Result Checker',
+    products: [{ id: 'WAEC-RESULT', name: 'WAEC Result Checker PIN', amount: 3500, selectionToken: 'WAEC-RESULT' }],
+  },
+  {
+    slug: 'neco',
+    name: 'NECO Result Checker',
+    products: [{ id: 'NECO-RESULT', name: 'NECO Result Checker PIN', amount: 3000, selectionToken: 'NECO-RESULT' }],
+  },
+  {
+    slug: 'nabteb',
+    name: 'NABTEB Result Checker',
+    products: [{ id: 'NABTEB-RESULT', name: 'NABTEB Result Checker PIN', amount: 3000, selectionToken: 'NABTEB-RESULT' }],
+  },
+];
 
 export interface EducationBillerCardProps {
   initialExamBody?: 'WAEC' | 'NECO';
@@ -60,52 +80,22 @@ export const EducationBillerCard: React.FC<EducationBillerCardProps> = ({
   useEffect(() => {
     let cancelled = false;
 
-    async function loadCatalog() {
+    function loadCatalog() {
       setLoading(true);
       setErrorMsg(null);
-      try {
-        const { data, error } = await supabase.functions.invoke<{
-          exams?: EducationExam[];
-        }>('education-services', {
-          body: { action: 'catalog' },
-        });
-
-        if (error) {
-          const readable = await extractFunctionError(error, 'Could not load education services.');
-          throw new Error(readable);
+      // The static catalogue keeps the picker usable offline; authoritative
+      // pricing is applied server-side when the purchase is executed.
+      const filtered = STATIC_EXAMS.filter((exam) => exam.products.length > 0);
+      setExams(filtered);
+      if (filtered.length > 0) {
+        const matched =
+          filtered.find((e) => new RegExp(initialExamBody, 'i').test(`${e.slug} ${e.name}`)) || filtered[0];
+        setSelectedExamSlug(matched.slug);
+        if (matched.products.length > 0) {
+          setSelectedProduct(matched.products[0]);
         }
-
-        if (!cancelled && data?.exams && Array.isArray(data.exams)) {
-          // Strictly exclude JAMB, keep only WAEC and NECO
-          const filtered = data.exams.filter(
-            (exam) =>
-              !/jamb/i.test(`${exam.slug} ${exam.name}`) &&
-              exam.products &&
-              exam.products.length > 0,
-          );
-
-          setExams(filtered);
-
-          if (filtered.length > 0) {
-            // Find initial or first
-            const matched =
-              filtered.find((e) =>
-                new RegExp(initialExamBody, 'i').test(`${e.slug} ${e.name}`),
-              ) || filtered[0];
-
-            setSelectedExamSlug(matched.slug);
-            if (matched.products.length > 0) {
-              setSelectedProduct(matched.products[0]);
-            }
-          }
-        }
-      } catch (err: any) {
-        if (!cancelled) {
-          setErrorMsg(err?.message || 'Could not load education catalog.');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
       }
+      setLoading(false);
     }
 
     void loadCatalog();

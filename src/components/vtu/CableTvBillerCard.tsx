@@ -7,14 +7,35 @@ import { FormInput } from '@/components/common/FormInput';
 import { Button } from '@/components/common/Button';
 import { useCheckout } from '@/context/CheckoutContext';
 import { useApp } from '@/context/AppContext';
-import { supabase, extractFunctionError } from '@/lib/supabase';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, isApiConfigured } from '@/lib/api';
 import { SCREEN_ASSETS } from '@/../assets/screenAssets';
 
 const CABLE_PROVIDERS = [
-  { id: 'dstv', code: 'DSTV', name: 'DStv', brandColor: '#0083ca', logo: SCREEN_ASSETS.dstvLogo },
-  { id: 'gotv', code: 'GOTV', name: 'GOtv', brandColor: '#009639', logo: SCREEN_ASSETS.gotvLogo },
-  { id: 'startimes', code: 'STARTIMES', name: 'StarTimes', brandColor: '#0e4b89', logo: SCREEN_ASSETS.startimesLogo },
+  {
+    id: 'dstv', code: 'DSTV', name: 'DStv', brandColor: '#0083ca', logo: SCREEN_ASSETS.dstvLogo,
+    packages: [
+      { id: 'DSTV-PADI', name: 'DStv Padi', price: 4400 },
+      { id: 'DSTV-YANGA', name: 'DStv Yanga', price: 3600 },
+      { id: 'DSTV-CONFAM', name: 'DStv Confam', price: 6000 },
+      { id: 'DSTV-COMPACT', name: 'DStv Compact', price: 10500 },
+    ],
+  },
+  {
+    id: 'gotv', code: 'GOTV', name: 'GOtv', brandColor: '#009639', logo: SCREEN_ASSETS.gotvLogo,
+    packages: [
+      { id: 'GOTV-SMALLIE', name: 'GOtv Smallie', price: 1300 },
+      { id: 'GOTV-JINJA', name: 'GOtv Jinja', price: 3900 },
+      { id: 'GOTV-MAX', name: 'GOtv Max', price: 6000 },
+    ],
+  },
+  {
+    id: 'startimes', code: 'STARTIMES', name: 'StarTimes', brandColor: '#0e4b89', logo: SCREEN_ASSETS.startimesLogo,
+    packages: [
+      { id: 'STARTIMES-NOVA', name: 'Startimes Nova', price: 1300 },
+      { id: 'STARTIMES-BASIC', name: 'Startimes Basic', price: 2250 },
+      { id: 'STARTIMES-SMART', name: 'Startimes Smart', price: 5500 },
+    ],
+  },
 ] as const;
 type CableProvider = (typeof CABLE_PROVIDERS)[number];
 type CablePackage = { id: string; name: string; price: number; planToken: string };
@@ -25,7 +46,14 @@ export const CableTvBillerCard: React.FC = () => {
   const [selectedProvider, setSelectedProvider] = useState<CableProvider>(CABLE_PROVIDERS[0]);
   const [smartcardNumber, setSmartcardNumber] = useState('');
   const [selectedPackageId, setSelectedPackageId] = useState<string>('');
-  const [packages, setPackages] = useState<CablePackage[]>([]);
+  const [packages, setPackages] = useState<CablePackage[]>(
+    (CABLE_PROVIDERS[0]?.packages || []).map((pkg) => ({
+      id: pkg.id,
+      name: pkg.name,
+      price: pkg.price,
+      planToken: pkg.id,
+    }))
+  );
   const [verifiedCustomer, setVerifiedCustomer] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -59,35 +87,29 @@ export const CableTvBillerCard: React.FC = () => {
 
     void (async () => {
       try {
-        const { data, error } = await supabase.functions.invoke<{
-          customerName?: string;
-          plans?: Array<{ name: string; price: number; code: string; selectionToken: string }>;
-          message?: string;
-        }>('cable-services', {
-          body: {
-            provider: selectedProvider.code,
-            smartcardNumber: rawCard,
-          },
-        });
+        const data: { available: boolean; customerName?: string | null; message?: string } = isApiConfigured()
+          ? await api.postData<{
+              available: boolean;
+              customerName?: string | null;
+              message?: string;
+            }>('/api/v1/services/verify-customer', {
+              service: 'cable_tv',
+              provider: selectedProvider.code,
+              smartcardNumber: rawCard,
+            }).catch((err: unknown) => (err instanceof ApiError ? { available: false, message: err.message } : { available: false, message: 'Network error verifying smartcard.' }))
+          : { available: false, message: 'API is not configured for this build.' };
 
         if (cancelled) return;
 
-        if (error) {
-          const readable = await extractFunctionError(error, 'Could not verify cable customer.');
-          setVerifiedCustomer(null);
-          setPackages([]);
-          setSelectedPackageId('');
-          setErrorMessage(readable);
-          return;
-        }
-
         if (data?.customerName) {
           setVerifiedCustomer(data.customerName);
-          const nextPackages = (data.plans || []).map((plan) => ({
-            id: plan.code,
-            name: plan.name,
-            price: Number(plan.price),
-            planToken: plan.selectionToken,
+          // Packages come from the static catalogue; the backend computes the
+          // final price at purchase time.
+          const nextPackages = (selectedProvider.packages || []).map((pkg: { id: string; name: string; price: number }) => ({
+            id: pkg.id,
+            name: pkg.name,
+            price: pkg.price,
+            planToken: pkg.id,
           }));
           setPackages(nextPackages);
           setSelectedPackageId(nextPackages[0]?.id || '');
