@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Palette, Rounded, Spacing } from '@/constants/theme';
-import { TransactionType, TransactionStatus } from '@/constants/mockData';
+import { TransactionType, TransactionStatus } from '@/types/records';
 
 interface LedgerFilterBarProps {
   searchQuery: string;

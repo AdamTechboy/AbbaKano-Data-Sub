@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Palette, Rounded, Spacing } from '@/constants/theme';
-import { KycTierInfo } from '@/constants/mockData';
+import { KycTierInfo } from '@/types/records';
 import { StatusBadge } from '@/components/common/StatusBadge';
 
 interface KycTierCardProps {

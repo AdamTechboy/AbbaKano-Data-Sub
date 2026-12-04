@@ -12,7 +12,7 @@ import {
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { PaletteType, Rounded, Spacing } from '@/constants/theme';
-import { TransactionRecord } from '@/constants/mockData';
+import { TransactionRecord } from '@/types/records';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { useApp } from '@/context/AppContext';
