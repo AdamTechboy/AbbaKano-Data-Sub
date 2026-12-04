@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { BRAND } from '@/constants/brand';
 import {
   View,
   Text,
@@ -103,8 +104,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const handleSupportPress = () => {
     if (onNavigateToSupport) {
       onNavigateToSupport();
-    } else {
-      Linking.openURL('https://wa.me/2348133339850');
+    } else if (BRAND.supportPhoneDigits) {
+      Linking.openURL(`https://wa.me/${BRAND.supportPhoneDigits}`);
     }
   };
 
@@ -262,7 +263,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </View>
         <View style={styles.supportInfo}>
           <Text style={styles.supportTitle}>24/7 Resolution Desk</Text>
-          <Text style={styles.supportSubtitle}>WhatsApp, Phone Calls & Email Support</Text>
+          <Text style={styles.supportSubtitle}>Help Center & Support Desk</Text>
         </View>
         <Pressable
           style={({ pressed }) => [styles.chatBtn, pressed && { opacity: 0.85 }]}
@@ -561,7 +562,7 @@ const getStyles = (Palette: PaletteType) => StyleSheet.create({
     letterSpacing: 0.4,
   },
 
-  // WhatsApp Support
+  // Support desk
   supportCard: {
     flexDirection: 'row',
     alignItems: 'center',

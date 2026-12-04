@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { BRAND } from '@/constants/brand';
 import {
   Alert,
   Linking,
@@ -17,11 +18,14 @@ interface SupportViewProps {
   onBackPress?: () => void;
 }
 
-const SUPPORT_WHATSAPP = "2348133339850";
-const SUPPORT_PHONE = "+2348133339850";
-const SUPPORT_PHONE_DISPLAY = "+234 813 333 9850";
-const SUPPORT_EMAIL = "abbakanocommunicationcenter@gmail.com";
-const COMMUNITY_URL = "https://chat.whatsapp.com/DEpJ8XD2yWy1lKyLEHj4Di";
+// Brand support contacts — intentionally unconfigured until the owner
+// provides the official details (docs/LAUNCH_CHECKLIST.md). While null,
+// the channel handlers show a neutral notice instead of dead links.
+const SUPPORT_WHATSAPP: string | null = BRAND.supportPhoneDigits;
+const SUPPORT_PHONE: string | null = BRAND.supportPhoneDigits ? `+${BRAND.supportPhoneDigits}` : null;
+const SUPPORT_PHONE_DISPLAY: string | null = BRAND.supportPhoneDigits ? `+${BRAND.supportPhoneDigits}` : null;
+const SUPPORT_EMAIL: string | null = BRAND.supportEmail;
+const COMMUNITY_URL: string | null = BRAND.whatsappCommunityUrl;
 
 const FAQS = [
   {
@@ -52,8 +56,12 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackPress }) => {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   const handleWhatsApp = () => {
+    if (!SUPPORT_WHATSAPP) {
+      Alert.alert('Support', 'Support contact details will be published at launch.');
+      return;
+    }
     Linking.openURL(
-      `https://wa.me/${SUPPORT_WHATSAPP}?text=Hello%20AbbaKano%20Support%2C%20I%20need%20assistance%20with%20my%20account.`
+      `https://wa.me/${SUPPORT_WHATSAPP}?text=Hello%20TBC%20VTU%20Support%2C%20I%20need%20assistance%20with%20my%20account.`
     ).catch(() => {
       Alert.alert(
         "WhatsApp Unavailable",
@@ -63,14 +71,22 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackPress }) => {
   };
 
   const handlePhoneCall = () => {
+    if (!SUPPORT_PHONE) {
+      Alert.alert('Support', 'Support contact details will be published at launch.');
+      return;
+    }
     Linking.openURL(`tel:${SUPPORT_PHONE}`).catch(() => {
       Alert.alert("Dialer Error", `Unable to open phone dialer for ${SUPPORT_PHONE_DISPLAY}.`);
     });
   };
 
   const handleEmail = () => {
+    if (!SUPPORT_EMAIL) {
+      Alert.alert('Support', 'Support contact details will be published at launch.');
+      return;
+    }
     Linking.openURL(
-      `mailto:${SUPPORT_EMAIL}?subject=AbbaKano%20Support%20Request`
+      `mailto:${SUPPORT_EMAIL}?subject=TBC%20VTU%20Support%20Request`
     ).catch(() => {
       Alert.alert(
         "Email Client Unavailable",
@@ -80,6 +96,10 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackPress }) => {
   };
 
   const handleJoinCommunity = () => {
+    if (!COMMUNITY_URL) {
+      Alert.alert('Community', 'The reseller community will open at launch.');
+      return;
+    }
     Linking.openURL(COMMUNITY_URL).catch(() => {
       Alert.alert(
         "Community Link",
@@ -329,7 +349,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackPress }) => {
             color={Palette.tertiary}
           />
           <Text style={styles.footerText}>
-            AbbaKano Data Sub • Kano State, Nigeria{"\n"}
+            TBC VTU • Nigeria{"\n"}
             24/7 VTU Uptime Guarantee & Fast Support
           </Text>
         </View>
