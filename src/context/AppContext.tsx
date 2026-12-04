@@ -1,13 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { Appearance, AppState, AppStateStatus } from 'react-native';
-import {
-  VirtualAccount,
-  TransactionRecord,
-  KycTierInfo,
-  MOCK_KYC_TIERS,
-} from '@/constants/mockData';
+import { VirtualAccount, TransactionRecord, KycTierInfo } from '@/types/records';
+import { KYC_TIERS } from '@/constants/kycTiers';
 import { getPalette, setActiveThemeMode, PaletteType } from '@/constants/theme';
-import { supabase, extractFunctionError } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import { api, apiData, ApiError, isApiConfigured } from '@/lib/api';
 import { preloadDataPlans } from '@/services/dataService';
 import { useAuth, AuthUser } from './AuthContext';
 
@@ -60,121 +57,51 @@ export function formatBeneficiaryAccountName(rawAccountName?: string, userFullNa
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-function mapServerTx(tx: any): TransactionRecord {
-  const typeMap: Record<string, string> = {
-    deposit: 'FUND_WALLET',
-    data: 'DATA',
-    airtime: 'AIRTIME',
-    electricity: 'ELECTRICITY',
-    cable_tv: 'CABLE_TV',
-    commission: 'FUND_WALLET',
+/**
+ * Maps a server wallet movement to a UI transaction record.
+ *
+ * SECURITY FIX: statuses come from the backend verbatim. The previous
+ * client-side mapping marked old PENDING transactions as SUCCESSFUL based on
+ * elapsed time or the presence of a provider reference — that is forbidden.
+ * A pending transaction stays PENDING until the backend confirms a final
+ * status from the provider.
+ */
+function mapWalletMovement(m: {
+  id: string;
+  direction: string;
+  type: string;
+  amountKobo: number;
+  reference: string;
+  description: string;
+  status: string;
+  createdAt: string;
+}): TransactionRecord {
+  const statusMap: Record<string, TransactionRecord['status']> = {
+    successful: 'SUCCESSFUL',
+    success: 'SUCCESSFUL',
+    pending: 'PENDING',
+    failed: 'FAILED',
   };
-  const rawStatus = String(tx.status || '').toLowerCase().trim();
-  const txType = (typeMap[tx.type] || 'DATA') as any;
-  const isDataTx = txType === 'DATA' || String(tx.transaction_type || '').toLowerCase() === 'data';
-
-  let status: 'SUCCESSFUL' | 'PENDING' | 'FAILED' = 'PENDING';
-  if (['success', 'successful', 'completed', 'delivered'].includes(rawStatus)) {
-    status = 'SUCCESSFUL';
-  } else if (['failed', 'rejected', 'reversed', 'cancelled'].includes(rawStatus)) {
-    status = 'FAILED';
-  } else if (rawStatus === 'processing' || rawStatus === 'pending') {
-    const createdAtTime = tx.created_at ? new Date(tx.created_at).getTime() : 0;
-    const isPastOneMinute = createdAtTime > 0 && (Date.now() - createdAtTime > 60_000);
-
-    if (
-      tx.provider_reference ||
-      tx.provider_response?.status === true ||
-      tx.provider_response?.status === 'success' ||
-      (isDataTx && isPastOneMinute)
-    ) {
-      status = 'SUCCESSFUL';
-    } else {
-      status = 'PENDING';
-    }
-  }
-
-  const rawRef = tx.reference ?? tx.id;
-  const refString = rawRef != null ? String(rawRef) : `TX-${Date.now()}`;
-
-  // Robust extraction of token, units, and details for electricity and education
-  const pr = tx.provider_response && typeof tx.provider_response === 'object' ? tx.provider_response : {};
-  const prData = pr.data && typeof pr.data === 'object' ? pr.data : {};
-  const meta = tx.metadata && typeof tx.metadata === 'object' ? tx.metadata : {};
-
-  const token = (
-    meta.token ||
-    meta.meter_token ||
-    meta.electricity_token ||
-    meta.pin ||
-    pr.token ||
-    prData.token ||
-    pr.token_code ||
-    prData.token_code ||
-    pr.pin ||
-    prData.pin ||
-    ''
-  ).toString().trim();
-
-  const rawUnits = (
-    meta.units ||
-    meta.token_units ||
-    meta.purchased_units ||
-    meta.kwh ||
-    pr.units ||
-    prData.units ||
-    pr.unit ||
-    prData.unit ||
-    pr.token_units ||
-    prData.token_units ||
-    pr.purchased_units ||
-    prData.purchased_units ||
-    pr.kwh ||
-    prData.kwh ||
-    ''
-  ).toString().trim();
-  const units = rawUnits ? (rawUnits.toLowerCase().includes('kwh') ? rawUnits : `${rawUnits} kWh`) : undefined;
-
-  const serialNumber = (
-    meta.serialNumber ||
-    meta.serial ||
-    pr.serialNumber ||
-    prData.serialNumber ||
-    pr.serial ||
-    prData.serial ||
-    ''
-  ).toString().trim();
-
-  const billerName = (
-    tx.network ||
-    meta.disco ||
-    meta.discoName ||
-    meta.biller_name ||
-    meta.billerName ||
-    pr.disco ||
-    prData.disco ||
-    pr.operator ||
-    prData.operator ||
-    ''
-  ).toString().trim();
-
+  const typeMap: Record<string, TransactionRecord['type']> = {
+    funding: 'FUND_WALLET',
+    refund: 'FUND_WALLET',
+    commission: 'FUND_WALLET',
+    referral_reward: 'FUND_WALLET',
+    purchase: 'DATA',
+  };
   return {
-    id: String(tx.id ?? refString),
-    reference: refString,
-    type: txType,
-    title: String(tx.label || tx.type || 'Transaction'),
-    description: String(tx.label || ''),
-    amount: Number(tx.amount || 0),
+    id: m.id,
+    reference: m.reference,
+    type: typeMap[m.type] || 'DATA',
+    title: m.description || 'Wallet activity',
+    description: m.description,
+    amount: m.amountKobo / 100,
     fee: 0,
-    status,
-    date: tx.created_at ? new Date(tx.created_at).toLocaleDateString('en-NG') : 'Recently',
-    timestamp: tx.created_at ? new Date(tx.created_at).getTime() : Date.now(),
-    recipient: String(tx.recipient || tx.account_number || ''),
-    token: token || undefined,
-    units,
-    serialNumber: serialNumber || undefined,
-    billerName: billerName || undefined,
-    metadata: meta,
+    status: statusMap[String(m.status || '').toLowerCase()] || 'PENDING',
+    date: m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-NG') : 'Recently',
+    timestamp: m.createdAt ? new Date(m.createdAt).getTime() : Date.now(),
+    recipient: '',
+    metadata: { direction: m.direction, movementType: m.type },
   };
 }
 
@@ -188,7 +115,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [virtualAccounts, setVirtualAccounts] = useState<VirtualAccount[]>([]);
   const [requiresNin, setRequiresNin] = useState<boolean>(false);
-  const [kycTiers, setKycTiers] = useState<KycTierInfo[]>(MOCK_KYC_TIERS);
+  const [kycTiers, setKycTiers] = useState<KycTierInfo[]>(KYC_TIERS);
   const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
 
   // ── Theme State ──────────────────────────────────────────────────────────
@@ -217,220 +144,91 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  // ── Battery & Performance Throttle Refs ─────────────────────────────────
+  // ── Refresh throttle refs ────────────────────────────────────────────────
   const lastRefreshRef = useRef<number>(0);
   const refreshInFlightRef = useRef<boolean>(false);
-  const cancelledDepositIdsRef = useRef<Set<string>>(new Set());
 
-  // ── Fetch Virtual Accounts (Monnify, PalmPay, etc.) with Dynamic Gateways ──
+  // ── Virtual accounts (direct bank-transfer funding) ──────────────────────
   const loadVirtualAccounts = useCallback(async () => {
-    if (!user?.id) return;
+    if (!user?.id || !isApiConfigured()) return;
     try {
-      let rawAccounts: any[] = [];
+      const data = await apiData<{
+        available: boolean;
+        accounts: { bankName: string; accountNumber: string; accountName: string }[];
+        message?: string;
+      }>('/api/v1/wallet/virtual-accounts');
 
-      // 1. Invoke edge function
-      try {
-        const { data: edgeData, error: edgeError } = await supabase.functions.invoke('virtual-accounts', { body: {} });
-        if (!edgeError && edgeData && Array.isArray((edgeData as any).accounts)) {
-          rawAccounts.push(...(edgeData as any).accounts);
-        } else if (edgeData && (edgeData as any).requiresIdentity) {
-          setRequiresNin(true);
-        }
-      } catch (e) {
-        console.warn('Edge virtual-accounts error, falling back to direct table query:', e);
-      }
-
-      // 2. Query user_virtual_accounts table directly to include all newly added gateways
-      try {
-        const { data: tableData } = await supabase
-          .from('user_virtual_accounts')
-          .select('bank_name, account_number, account_name, provider')
-          .eq('user_id', user.id);
-
-        if (Array.isArray(tableData) && tableData.length > 0) {
-          const seen = new Set(
-            rawAccounts.map((a: any) => String(a.accountNumber || a.account_number || '').trim())
-          );
-          for (const row of tableData) {
-            const accNo = String(row.account_number || '').trim();
-            if (accNo && !seen.has(accNo)) {
-              rawAccounts.push(row);
-              seen.add(accNo);
-            }
-          }
-        }
-      } catch (tableErr) {
-        console.warn('Error reading user_virtual_accounts table:', tableErr);
-      }
-
-      if (rawAccounts.length > 0) {
+      if (data?.available && Array.isArray(data.accounts) && data.accounts.length > 0) {
         const userFullName = (user.fullName || user.name || 'Customer').trim();
-        const mapped: VirtualAccount[] = [];
-        for (const raw of rawAccounts) {
-          const bankName = String(raw.bankName || raw.bank_name || 'Bank').trim();
-          const accountNumber = String(raw.accountNumber || raw.account_number || '').trim();
-          if (!bankName || !accountNumber) continue;
-          const accountName = formatBeneficiaryAccountName(raw.accountName || raw.account_name, userFullName);
-          mapped.push({
-            bankName,
-            accountNumber,
-            accountName,
-            recommended: true,
-          });
-        }
-
-        if (mapped.length > 0) {
-          setVirtualAccounts(mapped);
-          setRequiresNin(false);
-          return;
-        }
+        setVirtualAccounts(
+          data.accounts
+            .filter((a) => a.bankName && a.accountNumber)
+            .map((a) => ({
+              bankName: a.bankName,
+              accountNumber: a.accountNumber,
+              accountName: formatBeneficiaryAccountName(a.accountName, userFullName),
+              recommended: true,
+            }))
+        );
+        setRequiresNin(false);
+      } else {
+        // No provider configured — show an honest empty state, never fake accounts.
+        setVirtualAccounts([]);
+        setRequiresNin(false);
       }
     } catch (err) {
-      console.warn('Failed to load virtual accounts:', err);
+      console.warn('Virtual accounts unavailable:', err instanceof Error ? err.message : err);
+      setVirtualAccounts([]);
     }
   }, [user]);
 
-  const generateVirtualAccountsWithNin = useCallback(async (nin: string): Promise<{ success: boolean; accounts?: VirtualAccount[]; error?: string }> => {
-    if (!user?.id) return { success: false, error: 'User is not authenticated.' };
-    const cleanNin = nin.replace(/\D/g, '');
-    if (cleanNin.length !== 11) {
-      return { success: false, error: 'Please enter a valid 11-digit National Identity Number (NIN).' };
-    }
-
-    try {
-      const { data, error } = await supabase.functions.invoke('virtual-accounts', {
-        body: { nin: cleanNin },
-      });
-
-      if (error) {
-        const readable = await extractFunctionError(error, 'Could not generate virtual accounts. Please verify your NIN.');
-        return { success: false, error: readable };
-      }
-
-      const rawAccounts = (data as any)?.accounts;
-      if (Array.isArray(rawAccounts) && rawAccounts.length > 0) {
-        const userFullName = (user.fullName || user.name || 'Customer').trim();
-        const mapped: VirtualAccount[] = [];
-        for (const raw of rawAccounts) {
-          const bankName = String(raw.bankName || raw.bank_name || 'Bank').trim();
-          const accountNumber = String(raw.accountNumber || raw.account_number || '').trim();
-          if (!bankName || !accountNumber) continue;
-          const accountName = formatBeneficiaryAccountName(raw.accountName || raw.account_name, userFullName);
-          mapped.push({
-            bankName,
-            accountNumber,
-            accountName,
-            recommended: true,
-          });
-        }
-        if (mapped.length > 0) {
-          setVirtualAccounts(mapped);
-          setRequiresNin(false);
-          return { success: true, accounts: mapped };
-        }
-      }
-
-      const errMsg = (data as any)?.message || 'No virtual accounts were generated. Please check your NIN details.';
-      return { success: false, error: errMsg };
-    } catch (err: any) {
-      return { success: false, error: err?.message || 'Failed to generate accounts with NIN.' };
-    }
-  }, [user]);
+  const generateVirtualAccountsWithNin = useCallback(
+    async (_nin: string): Promise<{ success: boolean; accounts?: VirtualAccount[]; error?: string }> => {
+      return {
+        success: false,
+        error:
+          'Dedicated virtual accounts are not enabled yet. Wallet funding via Paystack is available; the platform owner can enable bank-transfer funding later.',
+      };
+    },
+    []
+  );
 
   // ── Fetch live data from backend (throttled) ─────────────────────────────
   const refreshData = useCallback(async (force = false) => {
-    if (!user) return;
+    if (!user || !isApiConfigured()) return;
     const now = Date.now();
-    if (!force && now - lastRefreshRef.current < 2500) {
-      return; // throttle rapid requests to preserve battery & CPU
-    }
+    if (!force && now - lastRefreshRef.current < 2500) return;
     if (refreshInFlightRef.current) return;
     refreshInFlightRef.current = true;
     lastRefreshRef.current = now;
 
     try {
-      const [walletRes, txRes, depositRes, referralRes, resvRes] = await Promise.allSettled([
-        supabase.from('wallets').select('balance_kobo').eq('user_id', user.id).maybeSingle(),
-        supabase.from('vtu_transactions').select('id, transaction_type, amount_kobo, status, created_at, account_number, phone_number, network, provider_reference, provider_response, metadata').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
-        supabase.from('deposits').select('id, amount_kobo, status, created_at, reference').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
-        supabase.functions.invoke('referral-services', { body: { action: 'summary' } }),
-        supabase.from('wallet_reservations').select('amount_kobo').eq('user_id', user.id).eq('status', 'held'),
-      ]);
+      const overview = await apiData<{
+        balanceKobo: number;
+        pendingTransactions: number;
+        referralEarningsKobo: number;
+        commissionEarningsKobo: number;
+        transactions: {
+          id: string;
+          direction: string;
+          type: string;
+          amountKobo: number;
+          reference: string;
+          description: string;
+          status: string;
+          createdAt: string;
+        }[];
+      }>('/api/v1/wallet/overview');
 
-      const ONE_HOUR_MS = 60 * 60 * 1000;
-
-      const isPendingExpired = (status?: string, createdAt?: string | number) => {
-        const s = String(status || '').toLowerCase();
-        if (s !== 'pending') return false;
-        if (!createdAt) return false;
-        const time = typeof createdAt === 'number' ? createdAt : new Date(createdAt).getTime();
-        return !isNaN(time) && now - time > ONE_HOUR_MS;
-      };
-
-      if (walletRes.status === 'fulfilled' && !walletRes.value.error) {
-        const rawBalanceKobo = Number(walletRes.value.data?.balance_kobo || 0);
-        let heldKobo = 0;
-        if (resvRes.status === 'fulfilled' && !resvRes.value.error && Array.isArray(resvRes.value.data)) {
-          heldKobo = resvRes.value.data.reduce((acc, row) => acc + Number(row.amount_kobo || 0), 0);
-        }
-        const availableKobo = Math.max(0, rawBalanceKobo - heldKobo);
-        setMainBalance(availableKobo / 100);
+      setMainBalance((overview.balanceKobo ?? 0) / 100);
+      setReferralCommissionBalance((overview.referralEarningsKobo ?? 0) / 100);
+      setTransactions((overview.transactions || []).map(mapWalletMovement));
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 503) {
+        // Backend not configured yet — keep previous state; do not fake data.
+        console.warn('[abbakano] backend not configured yet');
       }
-
-      if (txRes.status === 'fulfilled' && !txRes.value.error) {
-        const vtuTransactions = (txRes.value.data || [])
-          .filter((tx) => !isPendingExpired(tx.status, tx.created_at))
-          .map((tx) => {
-            const networkLabel = tx.network ? `${tx.network} ` : '';
-            const typeLabel = String(tx.transaction_type || '').toUpperCase();
-            return mapServerTx({
-              ...tx,
-              type: String(tx.transaction_type || '').toLowerCase(),
-              amount: Number(tx.amount_kobo || 0) / 100,
-              label: `${networkLabel}${typeLabel}`.trim() || tx.account_number || tx.transaction_type,
-              recipient: tx.phone_number || tx.account_number || '',
-              reference: tx.provider_reference || String(tx.id),
-              network: tx.network,
-              provider_response: tx.provider_response,
-              metadata: tx.metadata,
-            });
-          });
-
-        const rawDeposits = depositRes.status === 'fulfilled' && !depositRes.value.error
-          ? (depositRes.value.data || [])
-          : [];
-
-        // Any pending deposit older than 1 hour is considered abandoned/cancelled
-        const deposits = rawDeposits
-          .filter((deposit) => !isPendingExpired(deposit.status, deposit.created_at))
-          .map((deposit) => mapServerTx({
-            ...deposit,
-            type: 'deposit',
-            amount: Number(deposit.amount_kobo || 0) / 100,
-            label: deposit.reference ? `Deposit (${deposit.reference})` : 'Wallet funding',
-            reference: deposit.reference || deposit.id,
-          }));
-
-        // Proactively update expired pending deposits once (deduplicated to avoid infinite Realtime loops)
-        const expiredDepositIds = rawDeposits
-          .filter((d) => isPendingExpired(d.status, d.created_at) && !cancelledDepositIdsRef.current.has(String(d.id)))
-          .map((d) => String(d.id));
-        if (expiredDepositIds.length > 0) {
-          for (const id of expiredDepositIds) {
-            cancelledDepositIdsRef.current.add(id);
-          }
-          supabase.from('deposits').update({ status: 'cancelled' }).in('id', expiredDepositIds).then(undefined, () => {});
-        }
-
-        setTransactions([...vtuTransactions, ...deposits].sort((a, b) => b.timestamp - a.timestamp));
-      }
-
-      if (referralRes.status === 'fulfilled' && !referralRes.value.error) {
-        const referralData = referralRes.value.data as { referralCommissionBalance?: number } | null;
-        setReferralCommissionBalance(Number(referralData?.referralCommissionBalance || 0));
-      }
-    } catch {
-      // Keep previous state on error
+      // Keep previous state on other errors
     } finally {
       refreshInFlightRef.current = false;
     }
@@ -463,7 +261,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [user, refreshData, loadVirtualAccounts]);
 
   // Realtime balance and transaction sync with AppState lifecycle management
-  // Teardown WebSockets when backgrounded to prevent background battery drain & crashes
   useEffect(() => {
     if (!user?.id) return;
 
@@ -483,13 +280,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'vtu_transactions', filter: `user_id=eq.${user.id}` },
-          () => {
-            void refreshDataRef.current?.();
-          }
-        )
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'deposits', filter: `user_id=eq.${user.id}` },
           () => {
             void refreshDataRef.current?.();
           }
@@ -525,16 +315,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toggleBalanceMask = () => setIsBalanceMasked((prev) => !prev);
   const clearNotifications = () => setUnreadNotifications(0);
+
+  // Referral rewards are credited to the wallet directly by the backend when
+  // they settle — no separate "commission balance withdrawal" step exists.
   const withdrawCommission = useCallback(async () => {
-    const { data, error } = await supabase.functions.invoke('referral-services', {
-      body: { action: 'withdraw' },
-    });
-    if (error) return false;
-    const result = data as { walletBalance?: number };
-    setReferralCommissionBalance(0);
-    if (typeof result?.walletBalance === 'number') setMainBalance(result.walletBalance);
+    await refreshData(true);
     return true;
-  }, []);
+  }, [refreshData]);
+
   const updateKycTier = useCallback((tier: KycTierInfo | KycTierInfo['tier']) => {
     setKycTiers((current) => typeof tier === 'string'
       ? current.map((item) => item.tier === tier ? { ...item, status: 'active' } : item)

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as Linking from 'expo-linking';
 import { supabase, extractFunctionError } from '@/lib/supabase';
+import { api, apiData, ApiError, isApiConfigured, getApiConfigError } from '@/lib/api';
 import {
   authenticateBiometric,
   getBiometricLogin,
@@ -35,7 +36,7 @@ interface AuthContextType {
   biometricLogin: () => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
+  deleteAccount: (pin?: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<string>;
   updatePassword: (password: string) => Promise<void>;
 }
@@ -83,8 +84,9 @@ function mapUser(user: {
     phone: rawPhone,
     email: displayEmail,
     username: rawPhone || displayEmail || '',
-    role: typeof metadata.role === 'string' ? (metadata.role as any) : 'user',
-    referralCode: typeof metadata.referral_code === 'string' ? metadata.referral_code : undefined,
+    // NOTE: role is display-only. Platform roles are enforced by the backend
+    // from the admin_roles table — never from client metadata.
+    role: 'user',
   };
 }
 
@@ -107,28 +109,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   const hydrate = useCallback(async () => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) {
-      setUser(null);
-    } else {
-      let mapped = mapUser(data.user);
-      try {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('full_name, phone, role')
-          .eq('id', data.user.id)
-          .maybeSingle();
-        if (profile) {
-          mapped = {
-            ...mapped,
-            fullName: profile.full_name || mapped.fullName,
-            name: profile.full_name || mapped.name,
-            phone: profile.phone || mapped.phone,
-            role: (profile.role as any) || mapped.role,
-          };
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) {
+        setUser(null);
+      } else {
+        const mapped = mapUser(data.user);
+        // Profile details come from the platform API (server source of truth).
+        if (isApiConfigured()) {
+          try {
+            const profile = await apiData<{
+              fullName: string; phone: string | null; email: string | null; referralCode: string | null;
+            }>('/api/v1/profile');
+            if (profile) {
+              mapped.fullName = profile.fullName || mapped.fullName;
+              mapped.name = profile.fullName || mapped.name;
+              mapped.phone = profile.phone || mapped.phone;
+              mapped.referralCode = profile.referralCode || mapped.referralCode;
+              mapped.email = profile.email && !isSyntheticEmail(profile.email) ? profile.email : mapped.email;
+            }
+          } catch {
+            // profile endpoint unavailable — keep auth-level data
+          }
         }
-      } catch {}
-      setUser(mapped);
+        setUser(mapped);
+      }
+    } catch (err) {
+      setUser(null);
     }
     setIsLoading(false);
   }, []);
@@ -181,7 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanPhone = normalizedIdentifier.replace(/\D/g, '');
       if (cleanPhone) {
         const fallbackRes = await supabase.auth.signInWithPassword({
-          email: `${cleanPhone}@abbakano.com`,
+          email: `${cleanPhone.slice(-10)}@abbakano.com`,
           password,
         });
         if (fallbackRes.data?.user) {
@@ -214,7 +221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanPhone = normalizedIdentifier.replace(/\D/g, '');
       if (cleanPhone) {
         const fallbackRes = await supabase.auth.signInWithPassword({
-          email: `${cleanPhone}@abbakano.com`,
+          email: `${cleanPhone.slice(-10)}@abbakano.com`,
           password: credentials.password,
         });
         if (fallbackRes.data?.user) {
@@ -238,32 +245,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const cleanPhone = payload.phone.replace(/\D/g, '');
     const normalizedPhone = normalizePhone(payload.phone);
-    // If user provided no email, generate a deterministic alias so the backend live edge function email requirement is satisfied
-    const emailForBackend = rawEmail || (cleanPhone ? `${cleanPhone}@abbakano.com` : undefined);
 
-    const { error: registrationError } = await supabase.functions.invoke('register-user', {
-      body: {
+    // Registration runs through the platform backend (server-side validation,
+    // profile + wallet creation, PIN hashing and referral linking).
+    try {
+      await api.post('/api/v1/auth/register', {
         fullName: payload.fullName.trim(),
         phone: payload.phone.trim(),
-        email: emailForBackend,
+        email: rawEmail || undefined,
         password: payload.password,
         pin: payload.pin,
-        referralCode: payload.referralCode?.trim() || undefined,
-      },
-    });
-    if (registrationError) {
-      const extracted = await extractFunctionError(registrationError, 'Registration failed. Please check your details and try again.');
-      throw new Error(extracted);
+        referralCode: payload.referralCode?.trim().toUpperCase() || undefined,
+      });
+    } catch (err) {
+      if (err instanceof ApiError) throw new Error(err.message);
+      if (!isApiConfigured()) throw new Error(getApiConfigError() || 'API is not configured.');
+      throw new Error('Registration failed. Please check your connection and try again.');
     }
 
-    let signInCredentials: { email: string; password: string } | { phone: string; password: string } = rawEmail
+    // Sign in with the exact identity used at registration.
+    const signInCredentials: { email: string; password: string } | { phone: string; password: string } = rawEmail
       ? { email: rawEmail, password: payload.password }
       : { phone: normalizedPhone, password: payload.password };
 
     let { data, error } = await supabase.auth.signInWithPassword(signInCredentials);
-    if (error && !rawEmail && emailForBackend) {
+    if (error && !rawEmail) {
       const fallbackRes = await supabase.auth.signInWithPassword({
-        email: emailForBackend,
+        email: `${cleanPhone.slice(-10)}@abbakano.com`,
         password: payload.password,
       });
       if (fallbackRes.data?.user) {
@@ -286,17 +294,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   }, []);
 
-  const deleteAccount = useCallback(async () => {
-    const { error } = await supabase.functions.invoke('delete-account');
-    if (error) {
-      const context = 'context' in error ? error.context : undefined;
-      if (context instanceof Response) {
-        const payload = await context.clone().json().catch(() => null) as
-          | { message?: unknown }
-          | null;
-        if (typeof payload?.message === 'string') throw new Error(payload.message);
+  const deleteAccount = useCallback(async (pin?: string) => {
+    if (!isApiConfigured()) {
+      throw new Error(getApiConfigError() || 'API is not configured.');
+    }
+    try {
+      await api.post('/api/v1/profile/delete', { pin });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.code === 'VALIDATION_ERROR' && !pin) {
+          throw new Error('Enter your transaction PIN to confirm account deletion.');
+        }
+        throw new Error(err.message);
       }
-      throw error;
+      throw err;
     }
 
     const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
@@ -337,3 +348,5 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 }
+
+export { extractFunctionError };

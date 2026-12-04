@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { TransactionRecord, TransactionType } from '@/constants/mockData';
+import { TransactionRecord, TransactionType, PurchaseResult } from '@/types/records';
 import { TelcoNetworkId } from '@/constants/telco';
-import { ApiError, createIdempotencyKey } from '@/lib/api';
-import { supabase, extractFunctionError } from '@/lib/supabase';
+import { api, ApiError, isApiConfigured, getApiConfigError } from '@/lib/api';
 import { useApp } from './AppContext';
 import { authenticateBiometric, getBiometricTransactionPin, clearBiometricTransactionPin } from '@/services/biometricService';
 
@@ -18,7 +17,7 @@ export interface CheckoutDraft {
   fee: number;
   billerName?: string;
   units?: string;
-  /** Backend-encoded plan token (from /vtu/plans or /vtu/service-plans) */
+  /** Backend plan/product code (from /api/v1/services/data/plans or biller catalogue) */
   planToken?: string;
   /** Meter / smartcard / decoder number for electricity & cable */
   meterNumber?: string;
@@ -66,7 +65,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const startCheckout = (newDraft: CheckoutDraft) => {
     const withIdempotency: CheckoutDraft = {
       ...newDraft,
-      idempotencyKey: newDraft.idempotencyKey || createIdempotencyKey(),
+      idempotencyKey: newDraft.idempotencyKey || `mob-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`,
     };
     setDraft(withIdempotency);
     setPurchaseError(null);
@@ -92,8 +91,58 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIsPinModalOpen(false);
   };
 
+  const executePurchase = useCallback(async (draft: CheckoutDraft, pin: string): Promise<PurchaseResult> => {
+    // Amounts are computed server-side; the client amount is display-only.
+    const body: Record<string, unknown> = {
+      pin,
+      idempotencyKey: draft.idempotencyKey,
+    };
+
+    switch (draft.type) {
+      case 'AIRTIME':
+        body.network = String(draft.network || '').toUpperCase();
+        body.phone = draft.recipient;
+        body.amount = Math.round(draft.amount);
+        return api.postData<PurchaseResult>('/api/v1/services/airtime', body, {
+          headers: { 'Idempotency-Key': draft.idempotencyKey || '' },
+        });
+      case 'DATA':
+        body.planCode = draft.planToken || draft.planId || '';
+        body.phone = draft.recipient;
+        return api.postData<PurchaseResult>('/api/v1/services/data', body, {
+          headers: { 'Idempotency-Key': draft.idempotencyKey || '' },
+        });
+      case 'ELECTRICITY':
+        body.disco = String(draft.network || '').toUpperCase();
+        body.meterNumber = draft.meterNumber || draft.recipient;
+        body.meterType = draft.meterType || 'prepaid';
+        body.amount = Math.round(draft.amount);
+        body.phone = draft.metadata?.customerPhone || draft.recipient;
+        return api.postData<PurchaseResult>('/api/v1/services/electricity', body, {
+          headers: { 'Idempotency-Key': draft.idempotencyKey || '' },
+        });
+      case 'CABLE_TV':
+        body.provider = draft.billerName || String(draft.network || '');
+        body.packageCode = draft.planToken || draft.planId || '';
+        body.smartcardNumber = draft.meterNumber || draft.recipient;
+        body.phone = draft.metadata?.customerPhone || draft.recipient;
+        return api.postData<PurchaseResult>('/api/v1/services/cable', body, {
+          headers: { 'Idempotency-Key': draft.idempotencyKey || '' },
+        });
+      case 'EDUCATION':
+        body.examBody = String(draft.network || '').toUpperCase();
+        body.quantity = draft.metadata?.quantity || 1;
+        body.phone = draft.recipient;
+        return api.postData<PurchaseResult>('/api/v1/services/education', body, {
+          headers: { 'Idempotency-Key': draft.idempotencyKey || '' },
+        });
+      default:
+        throw new Error('Unsupported transaction type.');
+    }
+  }, []);
+
   const verifyPinAndExecute = useCallback(async (pin: string): Promise<{ success: boolean; error?: string }> => {
-    if (!draft || pin.length !== 4) return { success: false, error: 'Enter a valid 4-digit PIN.' };
+    if (!draft || pin.length < 4) return { success: false, error: 'Enter your transaction PIN.' };
     if (isExecutingRef.current) return { success: false, error: 'Transaction is already being processed.' };
 
     isExecutingRef.current = true;
@@ -101,137 +150,77 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setPurchaseError(null);
 
     try {
-      const typeToFunction: Record<TransactionType, string> = {
-        DATA: 'data-purchase',
-        AIRTIME: 'purchase-airtime',
-        ELECTRICITY: 'electricity-purchase',
-        CABLE_TV: 'cable-purchase',
-        EDUCATION: 'education-purchase',
-        FUND_WALLET: 'data-purchase',
-      };
-
-      const functionName = typeToFunction[draft.type];
-      if (!functionName || draft.type === 'FUND_WALLET') {
-        throw new Error('Unsupported transaction type.');
+      if (!isApiConfigured()) {
+        throw new Error(getApiConfigError() || 'API is not configured for this build.');
       }
 
-      const idempotencyKey = draft.idempotencyKey || createIdempotencyKey();
-
-      // Build the body based on transaction type
-      const body: Record<string, unknown> = {
-        pin,
-        phone: draft.recipient,
-        amount: draft.amount,
-        network: draft.network?.toUpperCase(),
-        idempotencyKey,
-        selectionToken: draft.planToken,
-      };
-
-      if (draft.planToken) body.planToken = draft.planToken;
-      if (draft.meterNumber && draft.type === 'ELECTRICITY') body.meterNumber = draft.meterNumber;
-      if (draft.meterNumber && draft.type === 'CABLE_TV') body.smartcardNumber = draft.meterNumber;
-      if (draft.meterType) body.meterType = draft.meterType;
-      if (draft.type === 'CABLE_TV' && draft.billerName) body.provider = draft.billerName;
-      if (draft.type === 'ELECTRICITY' && draft.network) body.provider = draft.network;
-      if (draft.type === 'EDUCATION') {
-        body.selectionToken = draft.planToken;
-        body.quantity = draft.metadata?.quantity || 1;
-      }
-
-      const { data: result, error } = await supabase.functions.invoke<{
-        reference?: string;
-        status?: string;
-        token?: string;
-        units?: string;
-        message?: string;
-        balance_kobo?: number;
-        pins?: unknown;
-        voucher?: any;
-      }>(functionName, { body });
-
-      if (error) {
-        const readableMsg = await extractFunctionError(
-          error,
-          'Transaction could not be completed. Please check your PIN and wallet balance.',
-        );
-        throw new Error(readableMsg);
-      }
-      if (!result) {
-        throw new Error('We could not confirm your purchase. Please check your transaction history.');
-      }
-
-      const txStatusMap: Record<string, 'SUCCESSFUL' | 'PENDING' | 'FAILED'> = {
-        success: 'SUCCESSFUL',
-        pending: 'PENDING',
-        failed: 'FAILED',
-      };
-
-      const isSuccess = (result.status || 'success').toLowerCase() === 'success';
-      let token = result.token || (result as any).voucher?.pin;
-      let serialNumber = (result as any).voucher?.serialNumber;
-      if (result.pins) {
-        if (typeof result.pins === 'string') {
-          token = result.pins;
-        } else if (Array.isArray(result.pins) && result.pins.length > 0) {
-          const first = result.pins[0];
-          if (typeof first === 'string') {
-            token = first;
-          } else if (first && typeof first === 'object') {
-            token = String((first as any).pin || (first as any).pin_number || (first as any).pin_code || '');
-            serialNumber = String((first as any).serial || (first as any).serial_number || '');
-          }
-        }
-      }
+      const result = await executePurchase(draft, pin);
+      const statusLower = String(result.status || '').toLowerCase();
 
       const newTx: TransactionRecord = {
-        id: result.reference || (result as any).voucher?.reference || `tx-${Date.now()}`,
-        reference: result.reference || (result as any).voucher?.reference || `ABK-${Date.now()}`,
+        id: result.reference,
+        reference: result.reference,
         type: draft.type,
         title: draft.title,
         description: `${draft.serviceName} to ${draft.recipient}`,
-        amount: draft.amount,
+        amount: result.amountNaira ?? draft.amount,
         fee: draft.fee,
-        status: txStatusMap[result.status || 'success'] || 'SUCCESSFUL',
+        // The backend status is authoritative. Pending is shown as PENDING —
+        // never upgraded to successful on the client.
+        status:
+          statusLower === 'successful' ? 'SUCCESSFUL'
+          : statusLower === 'failed' ? 'FAILED'
+          : 'PENDING',
         date: 'Just now',
         timestamp: Date.now(),
         network: draft.network,
         recipient: draft.recipient,
         billerName: draft.billerName,
-        token,
-        serialNumber,
-        metadata: (result as any).voucher || draft.metadata,
-        units: result.units
-          ? (result.units.toLowerCase().includes('kwh') ? result.units : `${result.units} kWh`)
-          : draft.units,
+        token: result.token,
+        serialNumber: result.serialNumber,
+        units: result.units,
+        metadata: result.receipt ? { ...result.receipt } : draft.metadata,
       };
+
+      if (statusLower === 'failed') {
+        // Failed transactions are refunded server-side.
+        setActiveReceipt(newTx);
+        setIsPinModalOpen(false);
+        setIsReceiptOpen(true);
+        setPurchaseError(null);
+        void refreshData();
+        return { success: false, error: result.message || 'Purchase failed. Your wallet has been refunded.' };
+      }
 
       setActiveReceipt(newTx);
       setIsPinModalOpen(false);
       setIsReceiptOpen(true);
-      setPaymentSuccessCount((prev) => prev + 1);
-
-      // Instant UI balance update
-      if (typeof result.balance_kobo === 'number') {
-        setMainBalance(result.balance_kobo / 100);
-      } else if (isSuccess) {
-        setMainBalance((prev) => Math.max(0, prev - draft.amount));
+      if (statusLower === 'successful') {
+        setPaymentSuccessCount((prev) => prev + 1);
       }
 
-      // Refresh wallet balance & transactions in the background
+      if (typeof result.balanceKobo === 'number') {
+        setMainBalance(result.balanceKobo / 100);
+      }
+
       void refreshData();
 
       if (draft.onSuccess) {
         try { draft.onSuccess(); } catch {}
       }
-      return { success: true };
-    } catch (err: any) {
+      return { success: statusLower !== 'failed' };
+    } catch (err) {
       let msg = 'Purchase failed. Please try again.';
       if (err instanceof ApiError) {
         msg = err.message;
-      } else if (typeof err?.message === 'string' && err.message) {
+        if (err.code === 'INVALID_PIN') {
+          msg = 'Incorrect transaction PIN. Please try again.';
+          await clearBiometricTransactionPin().catch(() => {});
+        } else if (err.code === 'PIN_LOCKED') {
+          msg = 'Your transaction PIN is locked after too many attempts. Try again in a few minutes.';
+        }
+      } else if (err instanceof Error && err.message) {
         msg = err.message;
-      } else {
-        msg = await extractFunctionError(err, 'Purchase failed. Please verify your PIN and balance.');
       }
       setPurchaseError(msg);
       return { success: false, error: msg };
@@ -239,7 +228,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       isExecutingRef.current = false;
       setIsProcessing(false);
     }
-  }, [draft, refreshData, setMainBalance]);
+  }, [draft, executePurchase, refreshData, setMainBalance]);
 
   const verifyBiometricAndExecute = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
     if (isExecutingRef.current) return { success: false, error: 'Transaction is already being processed.' };
@@ -255,7 +244,6 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (!res.success) {
         const errLower = (res.error || '').toLowerCase();
         if (errLower.includes('pin') || errLower.includes('password') || errLower.includes('unauthorized')) {
-          // Stored PIN was rejected by backend. Clear it immediately so stale PIN does not persist
           await clearBiometricTransactionPin();
           const cleanErr = 'Incorrect transaction PIN. Please enter your 4-digit PIN on the keypad to link fingerprint.';
           setPurchaseError(cleanErr);
