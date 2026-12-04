@@ -68,7 +68,7 @@ export const AppLockView: React.FC<AppLockViewProps> = ({ onUnlock, onSignOut })
   const handleBiometricUnlock = useCallback(async () => {
     setErrorMsg(null);
     try {
-      await authenticateBiometric('Unlock AbbaKano');
+      await authenticateBiometric('Unlock TBC VTU');
       onUnlock();
     } catch (err: any) {
       // User cancelled or biometric failed; display informative message
