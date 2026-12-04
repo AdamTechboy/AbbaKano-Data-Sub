@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { brandAliasEmail } from '@/lib/brand';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -45,7 +46,7 @@ export default function RegisterPage() {
         return;
       }
       // Auto sign-in with the exact identity used at registration.
-      const emailForAuth = form.email.trim().toLowerCase() || `${cleanPhone.slice(-10)}@abbakano.com`;
+      const emailForAuth = form.email.trim().toLowerCase() || brandAliasEmail(cleanPhone.slice(-10));
       const signIn = await supabase.auth.signInWithPassword({ email: emailForAuth, password: form.password });
       if (signIn.error) {
         router.push('/login');
@@ -64,8 +65,8 @@ export default function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center justify-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-sm font-black text-white">AK</span>
-          <span className="text-xl font-extrabold text-slate-900">AbbaKano</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-sm font-black text-white">TBC</span>
+          <span className="text-xl font-extrabold text-slate-900">TBC VTU</span>
         </Link>
         <div className="card p-6">
           <h1 className="text-lg font-bold text-slate-900">Create your account</h1>
@@ -99,7 +100,7 @@ export default function RegisterPage() {
             </div>
             <div>
               <label className="label" htmlFor="referral">Referral code (optional)</label>
-              <input id="referral" className="input uppercase" placeholder="ABKXXXXXX" value={form.referralCode} onChange={(e) => update('referralCode', e.target.value.toUpperCase())} />
+              <input id="referral" className="input uppercase" placeholder="TBCXXXXXX" value={form.referralCode} onChange={(e) => update('referralCode', e.target.value.toUpperCase())} />
               {fieldErrors.referralCode ? <p className="mt-1 text-xs text-red-600">{fieldErrors.referralCode[0]}</p> : null}
             </div>
             <button type="submit" className="btn-primary w-full py-3" disabled={busy}>

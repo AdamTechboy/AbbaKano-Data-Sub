@@ -16,8 +16,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-black text-white">AK</span>
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">AbbaKano</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-black text-white">TBC</span>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">TECHBOYCOPY</span>
           </Link>
           <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
             <a href="#services" className="hover:text-brand-600">Services</a>
@@ -42,7 +42,7 @@ export default function LandingPage() {
               Buy data, airtime and pay bills — <span className="text-brand-600">in one place.</span>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600">
-              AbbaKano gives customers a fast, secure wallet for every Nigerian network and biller — and gives
+              TBC VTU gives customers a fast, secure wallet for every Nigerian network and biller — and gives
               agents and resellers real pricing, commissions and sub-agent management tools.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -157,7 +157,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-slate-100 bg-slate-50">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-slate-500 md:flex-row">
-          <p>© {new Date().getFullYear()} AbbaKano. All rights reserved.</p>
+          <p>TBC VTU · © {new Date().getFullYear()} TECHBOYCOPY. All rights reserved.</p>
           <div className="flex gap-5">
             <Link href="/login" className="hover:text-brand-600">Sign in</Link>
             <Link href="/register" className="hover:text-brand-600">Create account</Link>

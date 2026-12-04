@@ -33,8 +33,8 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center justify-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-sm font-black text-white">AK</span>
-          <span className="text-xl font-extrabold text-slate-900">AbbaKano</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-sm font-black text-white">TBC</span>
+          <span className="text-xl font-extrabold text-slate-900">TBC VTU</span>
         </Link>
         <div className="card p-6">
           <h1 className="text-lg font-bold text-slate-900">Reset your password</h1>

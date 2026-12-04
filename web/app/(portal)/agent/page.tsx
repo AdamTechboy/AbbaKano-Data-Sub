@@ -103,7 +103,7 @@ export default function AgentPage() {
   if (notAgent || !stats) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Agent programme" description="Apply to become an AbbaKano agent and earn on every sale." />
+        <PageHeader title="Agent programme" description="Apply to become a TBC agent and earn on every sale." />
         <div className="card mx-auto max-w-md p-6">
           <h2 className="text-base font-bold text-slate-900">Agent application</h2>
           <p className="mt-1 text-sm text-slate-500">

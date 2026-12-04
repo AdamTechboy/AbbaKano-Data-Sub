@@ -62,8 +62,8 @@ export default function PortalShell({ children }: { children: React.ReactNode })
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-xs font-black text-white">AK</span>
-            <span className="text-base font-extrabold text-slate-900">AbbaKano</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-xs font-black text-white">TBC</span>
+            <span className="text-base font-extrabold text-slate-900">TBC VTU</span>
           </Link>
           <div className="flex items-center gap-3">
             <div className="hidden rounded-lg bg-brand-50 px-3.5 py-1.5 text-sm sm:block">

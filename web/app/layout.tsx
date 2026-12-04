@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
@@ -5,9 +6,13 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'AbbaKano — Instant Data, Airtime & Bills',
+  title: BRAND.appTitle,
   description:
-    'AbbaKano is a Nigerian VTU platform for airtime, data, electricity, TV subscriptions and exam PINs — with a secure wallet, agent network and instant delivery.',
+    'TBC VTU by TECHBOYCOPY — a Nigerian platform for airtime, data, electricity, TV subscriptions and exam PINs, with a secure wallet, agent network and instant delivery.',
+  icons: {
+    icon: [{ url: BRAND.logoMark, type: 'image/svg+xml' }],
+    apple: '/brand/apple-touch-icon.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

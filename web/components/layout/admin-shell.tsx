@@ -45,9 +45,9 @@ export default function AdminShell({ role, children }: { role: string; children:
         open ? 'translate-x-0' : '-translate-x-full'
       }`}>
         <div className="flex items-center gap-2 px-5 py-5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-xs font-black">AK</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-xs font-black">TBC</span>
           <div>
-            <p className="text-sm font-extrabold leading-tight">AbbaKano Admin</p>
+            <p className="text-sm font-extrabold leading-tight">TECHBOYCOPY Admin</p>
             <p className="text-[11px] capitalize text-slate-400">{role.replace('_', ' ')}</p>
           </div>
         </div>
