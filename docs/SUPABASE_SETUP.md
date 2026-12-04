@@ -5,7 +5,7 @@ Follow these steps in order. Time required: about 15 minutes.
 ## 1. Create a NEW dedicated Supabase project
 
 1. Go to <https://supabase.com/dashboard> → **New project**.
-2. Name: `abbakano-production` (or your choice). **Do not reuse any previous project** — the old project referenced in the codebase is deprecated.
+2. Name: `tbc-vtu-production` (or your choice). **Do not reuse any previous project** — the old project referenced in the codebase is deprecated.
 3. **Region:** choose the region closest to Nigeria for lowest latency — **EU Central (Frankfurt)** is usually the best Supabase region for West Africa.
 4. Set a strong database password and store it in your password manager (you will need it for the connection strings).
 
@@ -69,13 +69,13 @@ Project → **Authentication → Providers**:
   (Authentication → Emails) with your own domain so password-reset emails arrive.
 - **Phone** — optional. Nigerian SMS requires a provider such as Twilio Verify
   (Authentication → Providers → Phone). The app works fully with email + the
-  deterministic alias email scheme for phone-only signups (`<digits>@abbakano.com`).
+  deterministic alias email scheme for phone-only signups (`<digits>@tbcvtu.com`).
 
 Project → **Authentication → URL Configuration**:
 
 - **Site URL:** your Vercel production URL (add it after step 6).
 - **Redirect URLs:** add `https://<your-domain>/reset-password` and, for the mobile app,
-  `abbakanodatasubapp://reset-password` (the app scheme from `app.json`).
+  `tbcvtu://reset-password` (the app scheme from `app.json`).
 
 ## 6. Configure the environment variables
 
@@ -91,6 +91,8 @@ Project → **Authentication → URL Configuration**:
 | `PAYSTACK_SECRET_KEY` | From your Paystack dashboard |
 | `CRON_SECRET` | Any long random string |
 | `NEXT_PUBLIC_APP_URL` | Your deployment URL |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | Official support email (optional until launch) |
+| `NEXT_PUBLIC_SUPPORT_PHONE` | Official support WhatsApp/phone digits (optional) |
 
 **EAS / mobile** (see docs/MOBILE_BUILD.md):
 
@@ -99,6 +101,7 @@ Project → **Authentication → URL Configuration**:
 | `EXPO_PUBLIC_SUPABASE_URL` | Project URL |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
 | `EXPO_PUBLIC_API_URL` | The Vercel deployment URL |
+| `EXPO_PUBLIC_SITE_URL` | Public site used for referral share links |
 
 ## 7. Promote the first administrator
 

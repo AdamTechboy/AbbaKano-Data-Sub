@@ -2,7 +2,7 @@
 
 The Next.js platform (website + REST API) deploys to **Vercel** from the `web/` directory.
 
-> Note: this rebuild must use a **NEW project** (`abbakano-platform`). Do **not** reuse the
+> Note: this rebuild must use a **NEW project** (`tbc-vtu-platform`). Do **not** reuse the
 > existing `tbc-data-sub` project, its URL or its configuration.
 
 ## 1. Create the project
@@ -36,7 +36,9 @@ Project → Settings → Environment Variables (add to **Production**, **Preview
 | `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | all | `pk_…` (optional, for inline checkout later) |
 | `VTU_PROVIDER` | server | `sandbox` (default) until a real adapter is configured |
 | `CRON_SECRET` | server | long random string |
-| `NEXT_PUBLIC_APP_URL` | all | e.g. `https://abbakano-platform.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | all | e.g. `https://tbc-vtu-platform.vercel.app` |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | all | official support email (optional until launch) |
+| `NEXT_PUBLIC_SUPPORT_PHONE` | all | official support WhatsApp/phone digits (optional) |
 | `ALLOWED_ORIGINS` | server | optional comma-separated origins |
 
 Then **redeploy** so the new variables take effect.
