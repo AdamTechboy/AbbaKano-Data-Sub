@@ -1,4 +1,4 @@
-# AbbaKano — Nigerian VTU Platform
+# TBC VTU — Nigerian VTU Platform by TECHBOYCOPY
 
 A complete, secure VTU and bill-payment platform for Nigeria: **customer website**, **agent & reseller system**, **administrator dashboard** (Next.js + PostgreSQL) and the **existing Expo mobile app**, all served by one versioned REST API backed by **Supabase PostgreSQL**.
 

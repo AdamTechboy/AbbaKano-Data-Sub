@@ -11,7 +11,8 @@ the platform REST API (`web/app/api/v1/…`) with the Supabase session token.
 | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable/anon key |
-| `EXPO_PUBLIC_API_URL` | the Vercel deployment of `web/` (e.g. `https://abbakano-platform.vercel.app`) |
+| `EXPO_PUBLIC_API_URL` | the Vercel deployment of `web/` (e.g. `https://tbc-vtu-platform.vercel.app`) |
+| `EXPO_PUBLIC_SITE_URL` | public site used for referral share links (same deployment) |
 
 **Local development** — create `.env.local` in the repository root:
 
@@ -30,7 +31,7 @@ EAS secrets:
 ```bash
 eas secret:create --name EXPO_PUBLIC_SUPABASE_URL --value "https://<ref>.supabase.co"
 eas secret:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value "<key>"
-eas secret:create --name EXPO_PUBLIC_API_URL --value "https://abbakano-platform.vercel.app"
+eas secret:create --name EXPO_PUBLIC_API_URL --value "https://tbc-vtu-platform.vercel.app"
 ```
 
 ## Verification commands
@@ -61,12 +62,20 @@ eas build -p android --profile production   # app bundle for Google Play
 eas build -p ios --profile production       # IPA for App Store / TestFlight
 ```
 
+## App identity (TBC VTU)
+
+`app.json` now uses the TBC identity: name **TBC VTU**, slug `tbc-vtu`, scheme `tbcvtu`,
+Android package / iOS bundle **com.techboycopy.vtu**. The old EAS `projectId` was removed on
+purpose — run `eas init` once before the first build so the new identifiers get a fresh EAS
+project. Brand binaries (`assets/images/tbc-*.png`, `assets/screens/tbc-logo.png`) ship from
+the kit described in docs/BRAND_ASSET_MANIFEST.md.
+
 ## Authentication flows
 
 - **Email or phone login** — Supabase Auth. Phone-only accounts use the deterministic alias
-  email `<digits>@abbakano.com`; the login screen falls back to it automatically.
+  email `<digits>@tbcvtu.com`; the login screen falls back to it automatically.
 - **Password reset** — `supabase.auth.resetPasswordForEmail` with the app link
-  `abbakanodatasubapp://reset-password` (configure it in Supabase → Auth → URL Configuration).
+  `tbcvtu://reset-password` (configure it in Supabase → Auth → URL Configuration).
 - **Biometrics** — device unlock + transaction authorization via `expo-local-authentication`
   and SecureStore.
 
