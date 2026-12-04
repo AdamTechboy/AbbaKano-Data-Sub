@@ -1,5 +1,5 @@
 import { Share, Platform } from 'react-native';
-import { TransactionRecord } from '@/constants/mockData';
+import { TransactionRecord } from '@/types/records';
 
 export function generateElectricityReceiptHtml(receipt: TransactionRecord): string {
   const discoName = receipt.billerName || receipt.network || 'Prepaid Electricity';

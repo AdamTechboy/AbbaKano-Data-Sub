@@ -1,6 +1,6 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
-import { supabase, extractFunctionError } from '@/lib/supabase';
+import { api, apiData, ApiError } from '@/lib/api';
 
 const LOGIN_CREDENTIALS_KEY = 'abbakano.biometric.login';
 const TRANSACTION_PIN_KEY = 'abbakano.biometric.transaction-pin';
@@ -116,14 +116,8 @@ export async function checkUserHasPin(): Promise<boolean> {
   if (localPin && localPin.length === 4) return true;
 
   try {
-    const { data, error } = await supabase.functions.invoke<{ hasPin?: boolean }>(
-      'verify-transaction-pin',
-      { body: { action: 'status' } }
-    );
-    if (!error && data && typeof data.hasPin === 'boolean') {
-      return data.hasPin;
-    }
-    return false;
+    const data = await apiData<{ hasPin: boolean }>('/api/v1/auth/pin');
+    return Boolean(data?.hasPin);
   } catch {
     return false;
   }
@@ -143,35 +137,31 @@ export async function verifyAppLockPin(pin: string): Promise<{ success: boolean;
     return { success: false, message: 'Incorrect PIN. Please try again.' };
   }
 
-  // 2. Validate against Supabase Edge Function 'verify-transaction-pin' if not stored locally
+  // 2. Validate against the platform backend (server-side hash check with
+  //    attempt limiting) if no local app-lock PIN matched.
   try {
-    const { data, error } = await supabase.functions.invoke<{ verified?: boolean; message?: string }>(
-      'verify-transaction-pin',
-      { body: { pin } }
-    );
-
-    if (error) {
-      const errorMsg = await extractFunctionError(error, 'Incorrect PIN. Please try again.');
-      if (errorMsg.toLowerCase().includes('no transaction pin is currently set')) {
-        return {
-          success: false,
-          noPinSet: true,
-          message: 'No PIN is set on this account. Unlock with biometrics, then tap Set PIN in Profile.',
-        };
-      }
-      return { success: false, message: 'Incorrect PIN. Please try again.' };
-    }
-
-    if (data?.verified) {
+    const payload = await api.putData<{ verified?: boolean }>('/api/v1/auth/pin', { pin });
+    if (payload?.verified) {
       // Save for fast app unlock and also sync validated transaction PIN for biometric checkout
       await saveAppLockPin(pin);
       await saveBiometricTransactionPin(pin);
       return { success: true };
     }
-
-    return { success: false, message: data?.message || 'Incorrect PIN. Please try again.' };
-  } catch {
     return { success: false, message: 'Incorrect PIN. Please try again.' };
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'INVALID_PIN') {
+      return { success: false, message: 'Incorrect PIN. Please try again.' };
+    }
+    if (err instanceof ApiError && err.code === 'PIN_LOCKED') {
+      return { success: false, message: 'Too many attempts. Your PIN is locked for a few minutes.' };
+    }
+    if (err instanceof ApiError && err.status === 404) {
+      return {
+        success: false,
+        noPinSet: true,
+        message: 'No PIN is set on this account. Unlock with biometrics, then tap Set PIN in Profile.',
+      };
+    }
+    return { success: false, message: 'Could not verify your PIN right now. Please try again.' };
   }
 }
-

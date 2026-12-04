@@ -1,20 +1,32 @@
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const DEFAULT_SUPABASE_URL = 'https://fwzxawgkgatchfzmullf.supabase.co';
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VR_VimPG87dnGL8v98OkWA_9gQffeR1';
+/**
+ * Supabase client for the mobile app.
+ *
+ * Credentials MUST come from environment variables (EXPO_PUBLIC_*). The old
+ * hardcoded external project fallback has been REMOVED — a missing
+ * configuration now produces an explicit error instead of silently pointing
+ * at a foreign project.
+ */
 
-const supabaseUrl =
-  (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/^[=\s]+|[=\s]+$/g, '').trim() ||
-  DEFAULT_SUPABASE_URL;
-const supabasePublishableKey =
-  (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').replace(/^[=\s]+|[=\s]+$/g, '').trim() ||
-  DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+function clean(value: string | undefined): string {
+  return typeof value === 'string' ? value.replace(/^[=\s]+|[=\s]+$/g, '').trim() : '';
+}
 
+// Static env access keeps the Expo lint rule (expo/no-dynamic-env-var) happy
+// and lets Metro inline the values at build time.
+const supabaseUrl = clean(process.env.EXPO_PUBLIC_SUPABASE_URL);
+const supabasePublishableKey = clean(process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+let configError: string | null = null;
 if (!supabaseUrl || !supabasePublishableKey) {
-  console.warn('Supabase mobile environment variables are missing.');
+  configError =
+    'Supabase is not configured for this build. Set EXPO_PUBLIC_SUPABASE_URL and ' +
+    'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see .env.example) and rebuild the app.';
+  console.warn('[abbakano]', configError);
 }
 
 const storage = {
@@ -26,12 +38,37 @@ const storage = {
   removeItem: (key: string) => AsyncStorage.removeItem(key),
 };
 
-export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
-  auth: {
-    storage,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
+export const isSupabaseConfigured = (): boolean => configError === null;
+export const getSupabaseConfigError = (): string | null => configError;
+
+let client: SupabaseClient | null = null;
+
+function getClient(): SupabaseClient {
+  if (!client) {
+    if (configError) throw new Error(configError);
+    client = createClient(supabaseUrl, supabasePublishableKey, {
+      auth: {
+        storage,
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: false,
+      },
+    });
+  }
+  return client;
+}
+
+// Proxy keeps the existing `supabase.auth.…` call sites working while making
+// creation lazy (so a missing config throws a readable error at call time,
+// not at import time).
+export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop, receiver) {
+    const c = getClient() as unknown as Record<string | symbol, unknown>;
+    const value = c[prop];
+    if (typeof value === 'function') {
+      return value.bind(c);
+    }
+    return value ?? Reflect.get(c as object, prop, receiver);
   },
 });
 
