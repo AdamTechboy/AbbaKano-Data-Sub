@@ -164,7 +164,7 @@ export const AuthRegisterView: React.FC<AuthRegisterViewProps> = ({
               />
             </View>
             <View>
-              <Text style={styles.brandLabel}>ABBAKANO DATA SUB</Text>
+              <Text style={styles.brandLabel}>TBC VTU</Text>
               <Text style={styles.brandSubLabel}>Fast & Reliable VTU Portal</Text>
             </View>
           </View>

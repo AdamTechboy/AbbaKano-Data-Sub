@@ -82,7 +82,7 @@ export const AuthWelcomeView: React.FC<AuthWelcomeViewProps> = ({
             />
           </View>
 
-          <Text style={[styles.heroTitle, { color: T.onSurface }]}>AbbaKano Data Sub</Text>
+          <Text style={[styles.heroTitle, { color: T.onSurface }]}>TBC VTU</Text>
           <Text style={[styles.heroSubtitle, { color: T.primary }]}>
             Fast, Affordable Data & Utility Subscriptions
           </Text>

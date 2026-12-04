@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { BRAND } from '@/constants/brand';
 import {
   View,
   Text,
@@ -72,12 +73,16 @@ export const AuthLoginView: React.FC<AuthLoginViewProps> = ({
   };
 
   const handleWhatsAppSupport = () => {
+    if (!BRAND.supportPhoneDigits) {
+      Alert.alert('Support', 'Support contact details will be published at launch.');
+      return;
+    }
     Linking.openURL(
-      'https://wa.me/2348133339850?text=Hello%20AbbaKano%20Support%2C%20I%20need%20assistance%20logging%20into%20my%20account.'
+      `https://wa.me/${BRAND.supportPhoneDigits}?text=Hello%20TBC%20VTU%20Support%2C%20I%20need%20assistance%20logging%20into%20my%20account.`
     ).catch(() => {
       Alert.alert(
         'Error',
-        'Unable to open WhatsApp. Please contact +2348133339850 directly.'
+        'Unable to open WhatsApp. Please contact our support channels directly.'
       );
     });
   };
