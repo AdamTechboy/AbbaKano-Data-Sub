@@ -129,7 +129,7 @@ export const CheckoutSheet: React.FC = () => {
               <View style={styles.detailRow}>
                 <Text style={styles.detailLabel}>Payment Method</Text>
                 <Text style={styles.detailValue} numberOfLines={1}>
-                  AbbaKano Main Wallet
+                  TBC VTU Wallet
                 </Text>
               </View>
 

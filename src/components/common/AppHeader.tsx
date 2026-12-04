@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BRAND } from '@/constants/brand';
 import { View, Text, StyleSheet, Pressable, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -111,7 +112,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               { backgroundColor: T.surfaceHigh, borderColor: T.border },
               pressed && styles.pressed,
             ]}
-            onPress={() => Linking.openURL('https://wa.me/2348133339850')}
+            onPress={() => {
+              if (BRAND.supportPhoneDigits) Linking.openURL(`https://wa.me/${BRAND.supportPhoneDigits}`);
+            }}
             hitSlop={8}
             accessible
             accessibilityLabel="Contact Support Desk"
