@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { BRAND } from '@/constants/brand';
 import {
   View,
   Text,
@@ -23,7 +24,7 @@ export const ReferEarnView: React.FC<ReferEarnViewProps> = ({ onBackPress }) => 
 
   const cleanPhone = user.phone.replace(/[^0-9]/g, '');
   const normalizedPhone = cleanPhone.startsWith('234') && cleanPhone.length > 10 ? '0' + cleanPhone.slice(3) : cleanPhone;
-  // Prefer the platform-issued referral code (ABK…); fall back to phone number.
+  // Prefer the platform-issued referral code (TBC…); fall back to phone number.
   const REFERRAL_CODE = user.referralCode || normalizedPhone || user.phone;
   const UNCLAIMED_BALANCE = referralCommissionBalance;
   const TOTAL_BONUS = user.referralEarnings || 0;
@@ -56,7 +57,7 @@ export const ReferEarnView: React.FC<ReferEarnViewProps> = ({ onBackPress }) => 
   const handleShareLink = async () => {
     try {
       await Share.share({
-        message: `Join me on AbbaKano Data Sub! Buy cheap MTN, Airtel, Glo & 9mobile data instantly. Use my referral code when you sign up. Download here: https://abbakano.com/r/${REFERRAL_CODE.replace(/\s/g, '')}`,
+        message: `Join me on TBC VTU! Buy cheap MTN, Airtel, Glo & 9mobile data instantly. Use my referral code when you sign up. Download here: ${BRAND.websiteUrl}/r/${REFERRAL_CODE.replace(/\s/g, '')}`,
       });
     } catch {
       // ignore

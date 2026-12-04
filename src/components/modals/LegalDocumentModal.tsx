@@ -60,7 +60,7 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
                 {activeTab === 'privacy' ? 'Privacy Policy' : 'Terms and Conditions'}
               </Text>
               <Text style={[styles.headerSubtitle, { color: T.onSurfaceMuted }]} numberOfLines={1}>
-                AbbaKano Data Sub • NDPR & Legal Compliance
+                TBC VTU • NDPR & Legal Compliance
               </Text>
             </View>
           </View>
@@ -175,7 +175,7 @@ const PrivacyPolicyContent = ({ T }: { T: any }) => (
     <View style={[styles.noticeCard, { backgroundColor: T.surfaceLow, borderColor: T.border }]}>
       <Text style={[styles.noticeTitle, { color: T.onSurface }]}>Summary for Users</Text>
       <Text style={[styles.noticeBody, { color: T.onSurfaceVariant }]}>
-        AbbaKano Data Sub (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) respects your fundamental right to privacy. We collect only
+        TBC VTU (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) respects your fundamental right to privacy. We collect only
         the data necessary to authenticate your wallet, deliver your telecommunications & utility services
         instantly, and satisfy financial regulations under the Nigeria Data Protection Act (NDPA 2023).
       </Text>
@@ -223,7 +223,7 @@ const PrivacyPolicyContent = ({ T }: { T: any }) => (
       title="Data Security & 256-Bit Encryption"
       content={[
         'All client-server communications are guarded by Transport Layer Security (TLS 1.3 / SSL 256-bit).',
-        'PIN authentication is stored strictly via cryptographic hashes. No employee, agent, or automated system at AbbaKano has access to your raw 4-digit PIN.',
+        'PIN authentication is stored strictly via cryptographic hashes. No employee, agent, or automated system at TECHBOYCOPY has access to your raw 4-digit PIN.',
         'Automated database snapshots, audit logging, and role-based access controls prevent unauthorized tampering.',
       ]}
     />
@@ -235,7 +235,7 @@ const PrivacyPolicyContent = ({ T }: { T: any }) => (
       content={[
         'Right to Access: You can inspect your complete wallet history and transaction receipts at any time within the History tab.',
         'Right to Rectification: You can update your profile details or request corrections by contacting customer care.',
-        'Right to Erasure (Account Deletion): You may permanently delete your AbbaKano account directly inside the app (Profile → Delete Account).',
+        'Right to Erasure (Account Deletion): You may permanently delete your TBC VTU account directly inside the app (Profile → Delete Account).',
         'Right to Object: You have the right to withdraw consent for non-essential service notifications.',
       ]}
     />
@@ -246,21 +246,21 @@ const PrivacyPolicyContent = ({ T }: { T: any }) => (
       title="Contact & Data Protection Officer"
       content={[
         'If you have any questions or data inquiries, contact our Data Protection Officer at:',
-        'Email: privacy@abbakanodatasub.com.ng',
-        'Customer Support WhatsApp: +234 813 333 9850',
-        'Office: Kano State, Nigeria',
+        'Email: to be published at launch (see docs/LAUNCH_CHECKLIST.md)',
+        'Customer Support WhatsApp: to be published at launch (see docs/LAUNCH_CHECKLIST.md)',
+        'Office address: to be published at launch (see docs/LAUNCH_CHECKLIST.md)',
       ]}
     />
   </View>
 );
 
-/* ── TERMS AND CONDITIONS CONTENT ────────────────────────────────────────── */
+/* ── TERMS AND CONDITIONS CONTENT ────────────────────────────────────── */
 const TermsAndConditionsContent = ({ T }: { T: any }) => (
   <View style={styles.sectionContainer}>
     <View style={[styles.noticeCard, { backgroundColor: T.surfaceLow, borderColor: T.border }]}>
       <Text style={[styles.noticeTitle, { color: T.onSurface }]}>Agreement Overview</Text>
       <Text style={[styles.noticeBody, { color: T.onSurfaceVariant }]}>
-        These Terms govern your access to and use of the AbbaKano Data Sub mobile application and services.
+        These Terms govern your access to and use of the TBC VTU mobile application and services.
         By creating an account, funding your wallet, or executing any transaction, you agree to be bound
         by these Terms.
       </Text>
@@ -271,7 +271,7 @@ const TermsAndConditionsContent = ({ T }: { T: any }) => (
       number="1"
       title="Account Registration & Security"
       content={[
-        'You must be at least 18 years of age or possess legal parental/guardian consent to operate an AbbaKano account.',
+        'You must be at least 18 years of age or possess legal parental/guardian consent to operate a TBC VTU account.',
         'You agree to provide true, accurate, and up-to-date registration information.',
         'You are solely responsible for maintaining the strict confidentiality of your login credentials and 4-digit Transaction PIN.',
         'Any purchase authorized via your PIN is deemed fully authorized by you. Report any unauthorized access immediately.',
@@ -285,7 +285,7 @@ const TermsAndConditionsContent = ({ T }: { T: any }) => (
       content={[
         'Dedicated virtual bank accounts (Moniepoint MFB, Sterling Bank, Wema Bank) provided in the app are uniquely allocated for wallet auto-funding.',
         'Bank transfers into your dedicated virtual account reflect automatically within 15–30 seconds under normal banking network operations.',
-        'AbbaKano wallet balances do not accrue interest and do not represent a traditional bank savings deposit.',
+        'TBC VTU wallet balances do not accrue interest and do not represent a traditional bank savings deposit.',
         'Funds deposited can be utilized at any time for all telecommunications and bill payment services offered in the platform.',
       ]}
     />
@@ -307,7 +307,7 @@ const TermsAndConditionsContent = ({ T }: { T: any }) => (
       number="4"
       title="Prohibited Activities & Fraud Policy"
       content={[
-        'You may not use AbbaKano for money laundering, fraudulent carding, terrorism financing, or unauthorized chargeback attempts.',
+        'You may not use TBC VTU for money laundering, fraudulent carding, terrorism financing, or unauthorized chargeback attempts.',
         'Any wallet suspected of fraudulent deposits or illegal fund dispersion will be immediately frozen and reported to the Nigerian Financial Intelligence Unit (NFIU) and law enforcement.',
         'Attempting to reverse-engineer, exploit vulnerabilities, or inject automated bot scripts into the application will result in immediate permanent termination.',
       ]}
@@ -318,7 +318,7 @@ const TermsAndConditionsContent = ({ T }: { T: any }) => (
       number="5"
       title="Service Pricing & Commission Structure"
       content={[
-        'AbbaKano reserves the right to adjust data bundle and VTU pricing in accordance with telecommunications provider tariff updates.',
+        'TECHBOYCOPY reserves the right to adjust data bundle and VTU pricing in accordance with telecommunications provider tariff updates.',
         'All applicable transaction charges (if any) are clearly disclosed prior to confirming the transaction with your PIN.',
         'Referral bonuses (₦100 per verified friend) are subject to fair usage verification and first wallet top-up validation.',
       ]}
@@ -330,7 +330,7 @@ const TermsAndConditionsContent = ({ T }: { T: any }) => (
       title="Account Deletion & Suspension"
       content={[
         'You may delete your account at any time via Profile Settings. Upon deletion, personal profile identifiers are removed.',
-        'AbbaKano reserves the right to suspend or terminate accounts that breach these Terms or fail regulatory compliance checks.',
+        'TECHBOYCOPY reserves the right to suspend or terminate accounts that breach these Terms or fail regulatory compliance checks.',
       ]}
     />
 
