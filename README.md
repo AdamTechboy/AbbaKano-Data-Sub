@@ -1,104 +1,69 @@
-# AbbaKano Mobile App
+# AbbaKano — Nigerian VTU Platform
 
-The AbbaKano mobile app is an Expo Router application for wallet funding, VTU purchases, transaction history, referrals, profile security, and customer support.
+A complete, secure VTU and bill-payment platform for Nigeria: **customer website**, **agent & reseller system**, **administrator dashboard** (Next.js + PostgreSQL) and the **existing Expo mobile app**, all served by one versioned REST API backed by **Supabase PostgreSQL**.
 
-## Features
+> **Branch:** `rebuild/fullstack-platform` — the Expo app at the repository root is untouched except for its data layer (now wired to the platform REST API). The new web platform lives in [`web/`](web/).
 
-- Supabase email and Nigerian phone authentication
-- Wallet and transaction history
-- Data, airtime, electricity, and cable-TV purchases
-- Transaction PIN setup and change
-- Device biometric login and transaction authorization
-- SecureStore-backed credentials and transaction PIN authorization
-- Light, dark, and system theme support
-- Expo Router navigation for iOS, Android, and web
+## What is here
 
-## Requirements
+| Piece | Location | Notes |
+| --- | --- | --- |
+| Mobile app (Expo Router, Android/iOS) | `src/`, `app.json`, `eas.json` | Existing app, data layer rewired to the new REST API |
+| Customer website + agent portal + admin dashboard | `web/app/` | Next.js 14 App Router, TypeScript, Tailwind |
+| REST API v1 (Node.js runtime) | `web/app/api/v1/` | Auth, wallet, VTU services, agents, commissions, referrals, admin |
+| Server business logic | `web/server/` | Wallet/ledger, purchase orchestrator, provider adapters, security |
+| PostgreSQL schema + RLS | `web/supabase/migrations/` | Applied to your Supabase project (see docs/SUPABASE_SETUP.md) |
+| Tests | `web/tests/` | `npm test` (vitest) |
+| Documentation | `docs/` | Setup, security, deployment, admin guide |
 
-- Node.js 18 or newer
-- npm
-- Expo CLI through the project-local `expo` package
-- For native biometric testing: an iOS/Android development build or a compatible physical device/emulator
+## Platform capabilities
 
-## Local setup
+- **Wallet with an immutable double-entry ledger** — balances stored as integer kobo, every movement posts balanced debit/credit entries, debits are atomic and row-locked, retries are idempotent.
+- **VTU services** — airtime, data, electricity, cable TV and exam PINs through a **provider-adapter architecture** (sandbox simulator included; plug in a real aggregator with `VTU_PROVIDER`).
+- **Financial integrity rules** — a pending transaction stays pending until the provider confirms; failed transactions are refunded exactly once; a reconcile cron resolves stuck transactions. The old client-side "elapsed time = success" mapping has been removed.
+- **Agent & reseller system** — configurable hierarchy (Admin → Master Agent → Sub-Agent → Customer), per-level and per-product pricing rules, buyer + parent commissions with instant or approval-based settlement, commission reversal.
+- **Referral system (separate from commissions)** — unique referral codes, configurable registration / first-transaction rewards, duplicate-proof settlement.
+- **Administrator dashboard** — users, agents, catalogue & pricing, commissions, referrals, transactions with provider response inspection, payments & webhook log, withdrawals, settings, role-based access and audit logs.
+- **Paystack deposits** — server-side initialization + verification, signed webhook, duplicate-event protection, idempotent wallet credit.
+
+## Quick start (development)
 
 ```bash
-cd app
+# 1. Web platform
+cd web
 npm install
+cp .env.example .env.local      # fill in your Supabase + Paystack values
+npx supabase db push            # or paste the migrations into the SQL editor
+npm run dev                     # http://localhost:3000
+
+# 2. Mobile app (repository root)
+npm install
+cp .env.example .env.local      # point at the same Supabase project + web API
+npm start                       # Expo
 ```
 
-Create an environment file for local development:
+Full walkthrough: **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)** → **[docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md)** → **[docs/MOBILE_BUILD.md](docs/MOBILE_BUILD.md)**.
 
-```env
-EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<supabase-publishable-or-anon-key>
-EXPO_PUBLIC_API_URL=https://<api-host-if-used>
-```
-
-`EXPO_PUBLIC_*` values are bundled into the application. Use only public Supabase client values there. Never place service-role keys, provider API keys, payment secrets, or transaction PIN hashes in the app.
-
-## Development
+## Quality checks
 
 ```bash
-npm start       # Start Expo
-npm run android # Start Android target
-npm run ios     # Start iOS target
-npm run web     # Start Expo web target
-npm run lint
-npx tsc --noEmit
-```
-
-Use Expo Go only for features supported by the installed Expo Go runtime. Native modules such as `expo-local-authentication`, `expo-secure-store`, and `expo-asset` require a compatible development build when the runtime does not include them.
-
-If you see `Cannot find native module 'ExpoAsset'` or another missing native module:
-
-1. Stop Metro.
-2. Run the command from the `app` directory.
-3. Start with a clean cache:
-
-   ```bash
-   npx expo start --clear
-   ```
-
-4. Rebuild and reinstall the native development client after adding or changing native dependencies.
-
-The `"main" has not been registered` message is usually a follow-on error from the earlier native-module failure, not the root cause.
-
-## Native biometric builds
-
-Adding or upgrading native Expo modules requires a new native binary. After installing dependencies:
-
-```bash
-npx expo prebuild
-npx expo run:android
-npx expo run:ios
-```
-
-Use the appropriate platform command and development credentials. Test biometric login and transaction authorization on a device or emulator with Face ID, Touch ID, or fingerprint enrollment.
-
-## Supabase integration
-
-The app uses the Supabase client in `src/lib/supabase.ts` and shared purchase/authentication services under `src/services`, `src/context`, and `src/lib`. Supabase Edge Functions remain responsible for registration, PIN verification, PIN updates, wallet operations, purchases, and provider integrations.
-
-The production app must use the same Supabase project and migrations as the web app. Deploy and validate the required functions from `web/supabase/functions` before testing mobile flows.
-
-## Project structure
-
-```text
-app/
-├── assets/              # App icons, fonts, and images
-├── src/app/             # Expo Router routes and auth container
-├── src/components/      # Reusable UI and checkout components
-├── src/context/         # Auth, checkout, and app state
-├── src/services/        # Data and biometric services
-├── src/views/           # Feature screens
-├── app.json             # Expo configuration
-└── package.json         # Scripts and dependencies
+cd web
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint
+npm test            # vitest unit tests (pricing, commissions, validation, provider contract)
+npm run build       # production build
 ```
 
 ## Security notes
 
-- Never commit `.env` files or credentials.
-- SecureStore is used for device-local biometric unlock data.
-- Transaction PIN verification is performed by Supabase Edge Functions.
-- Treat production builds and development builds as separate artifacts; rebuild after native dependency changes.
+- Passwords and transaction PINs are handled by Supabase Auth and bcrypt (PIN attempts are limited and lock out).
+- The service-role key, `DATABASE_URL`, Paystack secret key and VTU provider keys are **server-only** and never shipped to browser or mobile code.
+- Roles live in the `admin_roles` database table — editing frontend user metadata grants nothing.
+- Row Level Security protects every user-data table for direct client access.
+- `.env` files are git-ignored; `.env.example` files document every variable.
+
+See **[docs/SECURITY.md](docs/SECURITY.md)** for the full model.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
