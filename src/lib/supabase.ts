@@ -26,7 +26,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
   configError =
     'Supabase is not configured for this build. Set EXPO_PUBLIC_SUPABASE_URL and ' +
     'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see .env.example) and rebuild the app.';
-  console.warn('[abbakano]', configError);
+  console.warn('[tbc-vtu]', configError);
 }
 
 const storage = {

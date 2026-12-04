@@ -13,14 +13,14 @@ export interface AppUpdateInfo {
   storeUrl: string;
 }
 
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.abbakano.datasub';
-const PLAY_STORE_MARKET_URL = 'market://details?id=com.abbakano.datasub';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.techboycopy.vtu';
+const PLAY_STORE_MARKET_URL = 'market://details?id=com.techboycopy.vtu';
 
-export const CURRENT_APP_VERSION = Constants.expoConfig?.version || '1.0.6';
+export const CURRENT_APP_VERSION = Constants.expoConfig?.version || '1.0.0';
 export const CURRENT_VERSION_CODE =
   typeof Constants.expoConfig?.android?.versionCode === 'number'
     ? Constants.expoConfig.android.versionCode
-    : 7;
+    : 1;
 
 /**
  * Compare two semver strings (e.g. '1.0.3' vs '1.0.2')
@@ -84,7 +84,7 @@ export async function checkForAppUpdates(): Promise<AppUpdateInfo> {
 }
 
 /**
- * Open the Google Play Store page directly for AbbaKano DataSub
+ * Open the Google Play Store page directly for TBC VTU
  */
 export async function openAppStore(): Promise<void> {
   if (Platform.OS === 'android') {
@@ -102,8 +102,7 @@ export async function openAppStore(): Promise<void> {
   await Linking.openURL(PLAY_STORE_URL).catch(() => {
     Alert.alert(
       'Update App',
-      'Please open the Google Play Store and search for "AbbaKano DataSub" to update to the latest version.'
+      'Please open the Google Play Store and search for "TBC VTU" to update to the latest version.'
     );
   });
 }
-

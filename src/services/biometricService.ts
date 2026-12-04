@@ -2,9 +2,9 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import { api, apiData, ApiError } from '@/lib/api';
 
-const LOGIN_CREDENTIALS_KEY = 'abbakano.biometric.login';
-const TRANSACTION_PIN_KEY = 'abbakano.biometric.transaction-pin';
-const APP_LOCK_PIN_KEY = 'abbakano.biometric.app-lock-pin';
+const LOGIN_CREDENTIALS_KEY = 'tbcvtu.biometric.login';
+const TRANSACTION_PIN_KEY = 'tbcvtu.biometric.transaction-pin';
+const APP_LOCK_PIN_KEY = 'tbcvtu.biometric.app-lock-pin';
 
 export async function authenticateBiometric(promptMessage: string) {
   const supported = await LocalAuthentication.hasHardwareAsync();
@@ -69,8 +69,8 @@ export async function clearAppLockPin() {
   await SecureStore.deleteItemAsync(APP_LOCK_PIN_KEY);
 }
 
-const APP_LOCK_ENABLED_KEY = 'abbakano.security.app-lock-enabled';
-const BIOMETRICS_ENABLED_KEY = 'abbakano.security.biometrics-enabled';
+const APP_LOCK_ENABLED_KEY = 'tbcvtu.security.app-lock-enabled';
+const BIOMETRICS_ENABLED_KEY = 'tbcvtu.security.biometrics-enabled';
 
 export async function isBiometricAvailable(): Promise<boolean> {
   try {

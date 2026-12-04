@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 /**
- * AbbaKano Data Sub — VTU Pulse Design Tokens
+ * TBC VTU (TECHBOYCOPY) — Design Tokens
  * Theme System: Dynamic Light + Dark palettes with live React re-renders.
  * Use `getPalette(mode)` or the `useTheme()` hook from AppContext — do NOT
  * use `Palette` directly in StyleSheet.create() for dynamic properties.

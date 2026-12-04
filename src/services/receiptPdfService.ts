@@ -139,7 +139,7 @@ export function generateElectricityReceiptHtml(receipt: TransactionRecord): stri
 <body>
   <div class="receipt-card">
     <div class="header">
-      <div class="logo-text">ABBA KANO INVESTMENTS</div>
+      <div class="logo-text">TECHBOYCOPY</div>
       <div class="subhead">Prepaid Electricity Token Voucher</div>
       <div class="status-badge">PAYMENT COMPLETED</div>
     </div>
@@ -174,13 +174,13 @@ export function generateElectricityReceiptHtml(receipt: TransactionRecord): stri
       </tr>
       <tr>
         <td>Payment Method</td>
-        <td>AbbaKano Wallet</td>
+        <td>TBC VTU Wallet</td>
       </tr>
     </table>
 
     <div class="footer">
       Please punch the 20-digit token into your Customer Interface Unit (CIU) keypad.<br/>
-      Thank you for choosing AbbaKano Data Sub!
+      Thank you for choosing TBC VTU!
     </div>
   </div>
 </body>
@@ -196,7 +196,7 @@ export async function shareOrDownloadElectricityReceipt(receipt: TransactionReco
   const ref = receipt.reference;
   const date = receipt.date || 'Just now';
 
-  const textSummary = `⚡ ABBA KANO ELECTRICITY RECEIPT ⚡\n` +
+  const textSummary = `⚡ TBC VTU ELECTRICITY RECEIPT ⚡\n` +
     `--------------------------------------\n` +
     `Service: ${discoName}\n` +
     `Meter Number: ${receipt.recipient}\n` +

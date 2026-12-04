@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 /**
- * REST API client for the AbbaKano platform backend (web/app/api/v1).
+ * REST API client for the TBC VTU platform backend (web/app/api/v1).
  *
  * - Base URL comes from EXPO_PUBLIC_API_URL. The old hardcoded Render
  *   fallback has been REMOVED: production builds without EXPO_PUBLIC_API_URL
