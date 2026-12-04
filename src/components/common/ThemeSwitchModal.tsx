@@ -69,7 +69,7 @@ export const ThemeSwitchModal: React.FC<ThemeSwitchModalProps> = ({ visible, onC
                   Theme Appearance
                 </Text>
                 <Text style={[styles.subtitle, { color: T.onSurfaceVariant, fontFamily: Typography.family }]}>
-                  Select visual mode for AbbaKano
+                  Select visual mode for TBC VTU
                 </Text>
               </View>
             </View>

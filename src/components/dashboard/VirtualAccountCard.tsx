@@ -11,10 +11,10 @@ export const VirtualAccountCard: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const activeAccount = virtualAccounts[selectedIdx] || virtualAccounts[0] || {
-    bankName: 'Moniepoint MFB',
-    accountNumber: '8034 991 240',
-    accountName: `AbbaKano - ${user.name || user.fullName || 'User'}`,
-    feeInfo: '0% fee > ₦2,000 • Instant auto-credit in ~15s',
+    bankName: 'Bank transfer funding not enabled yet',
+    accountNumber: '—',
+    accountName: `TBC VTU - ${user.name || user.fullName || 'User'}`,
+    feeInfo: 'Fund with Paystack (card/bank) instead — dedicated accounts unlock when the owner enables a provider.',
   };
 
   const handleCopy = () => {
@@ -110,7 +110,7 @@ export const VirtualAccountCard: React.FC = () => {
         <View style={styles.nameRow}>
           <Text style={styles.nameLabel}>Account Name:</Text>
           <Text style={styles.nameValue} numberOfLines={1} ellipsizeMode="tail">
-            {activeAccount.accountName || `AbbaKano - ${user.name || user.fullName || 'User'}`}
+            {activeAccount.accountName || `TBC VTU - ${user.name || user.fullName || 'User'}`}
           </Text>
         </View>
 
