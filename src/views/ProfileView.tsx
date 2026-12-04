@@ -88,8 +88,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     { id: 'support', icon: 'support-agent', title: 'Contact Support', subtitle: '24/7 WhatsApp & in-app chat', section: 'Help & Support' },
     { id: 'app_update', icon: 'system-update', title: 'Check for Updates', subtitle: `Current Version ${CURRENT_APP_VERSION} (Build ${CURRENT_VERSION_CODE})`, badge: `v${CURRENT_APP_VERSION}`, section: 'Help & Support' },
     { id: 'privacy', icon: 'privacy-tip', title: 'Privacy Policy', subtitle: 'How your personal information is handled', section: 'Help & Support' },
-    { id: 'terms', icon: 'description', title: 'Terms and Conditions', subtitle: 'The terms for using AbbaKano', section: 'Help & Support' },
-    { id: 'delete_account', icon: 'delete-outline', title: 'Delete Account', subtitle: 'Permanently delete your AbbaKano account', section: 'Account Actions', danger: true },
+    { id: 'terms', icon: 'description', title: 'Terms and Conditions', subtitle: 'The terms for using TBC VTU', section: 'Help & Support' },
+    { id: 'delete_account', icon: 'delete-outline', title: 'Delete Account', subtitle: 'Permanently delete your TBC VTU account', section: 'Account Actions', danger: true },
     { id: 'logout', icon: 'logout', title: 'Sign Out', subtitle: 'Exit your wallet session safely', section: 'Account Actions', danger: true },
   ], [themePreference, effectiveTheme]);
 
@@ -143,7 +143,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         } else {
           Alert.alert(
             'Up to Date!',
-            `You are using the latest version of AbbaKano DataSub (v${CURRENT_APP_VERSION}, Build ${CURRENT_VERSION_CODE}).`
+            `You are using the latest version of TBC VTU (v${CURRENT_APP_VERSION}, Build ${CURRENT_VERSION_CODE}).`
           );
         }
       })();
@@ -344,7 +344,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <MaterialIcons name="warning" size={32} color="#dc2626" />
             <Text style={[deleteStyles.title, { color: T.text }]}>Delete your account?</Text>
             <Text style={[deleteStyles.body, { color: T.textSecondary }]}>
-              This permanently closes your AbbaKano account and signs you out. Financial records may be
+              This permanently closes your TBC VTU account and signs you out. Financial records may be
               retained for legal or accounting purposes. This action cannot be undone.
             </Text>
             <TextInput
