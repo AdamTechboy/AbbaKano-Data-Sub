@@ -13,7 +13,7 @@ export type ProviderFinalStatus = 'successful' | 'failed' | 'pending';
 
 export interface ProviderPurchaseInput {
   serviceType: 'airtime' | 'data' | 'electricity' | 'cable_tv' | 'education';
-  reference: string; // platform transaction reference (ABK-…)
+  reference: string; // platform transaction reference (TBC-…)
   /** Provider-specific parameters produced by the service layer. */
   payload: Record<string, unknown>;
   amountKobo: number;

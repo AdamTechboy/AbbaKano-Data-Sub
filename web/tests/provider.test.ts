@@ -10,7 +10,7 @@ import { ProviderPurchaseInput } from '@/server/providers/types';
  *  - pending keeps the transaction pending until reconciliation confirms.
  */
 
-function input(reference = 'ABK-TEST-1'): ProviderPurchaseInput {
+function input(reference = 'TBC-TEST-1'): ProviderPurchaseInput {
   return {
     serviceType: 'airtime',
     reference,
@@ -48,20 +48,20 @@ describe('sandbox provider status contract', () => {
 
   it('pending mode returns pending — never successful', async () => {
     const provider = await loadProvider('pending');
-    const res = await provider.purchaseData(input('ABK-PEND-1'));
+    const res = await provider.purchaseData(input('TBC-PEND-1'));
     expect(res.status).toBe('pending');
     expect(res.status).not.toBe('successful');
   });
 
   it('verification in pending mode does not upgrade the status', async () => {
     const provider = await loadProvider('pending');
-    const res = await provider.verifyTransaction('ABK-PEND-1');
+    const res = await provider.verifyTransaction('TBC-PEND-1');
     expect(res.status).toBe('pending');
   });
 
   it('electricity success carries a token and units', async () => {
     const provider = await loadProvider('success');
-    const res = await provider.purchaseElectricity(input('ABK-ELEC-1'));
+    const res = await provider.purchaseElectricity(input('TBC-ELEC-1'));
     expect(res.status).toBe('successful');
     expect(res.token).toBeTruthy();
     expect(res.units).toContain('kWh');

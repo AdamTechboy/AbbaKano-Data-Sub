@@ -55,7 +55,7 @@ export default function TransactionsPage() {
       <div className="card flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-48 flex-1">
           <label className="label" htmlFor="ref">Search reference</label>
-          <input id="ref" className="input" placeholder="ABK-…" value={reference} onChange={(e) => setReference(e.target.value)} />
+          <input id="ref" className="input" placeholder="TBC-…" value={reference} onChange={(e) => setReference(e.target.value)} />
         </div>
         <div>
           <label className="label" htmlFor="status">Status</label>

@@ -7,7 +7,7 @@ const baseCtx: CommissionContext = {
   serviceType: 'data',
   productId: null,
   transactionAmountKobo: 100_000,
-  transactionReference: 'ABK-TEST',
+  transactionReference: 'TBC-TEST',
 };
 
 describe('commission eligibility', () => {

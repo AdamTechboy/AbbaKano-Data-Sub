@@ -9,7 +9,7 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export function generateReferralCode(): string {
   const bytes = randomBytes(8);
-  let code = 'ABK';
+  let code = 'TBC';
   for (let i = 0; i < 6; i++) {
     code += ALPHABET[bytes[i] % ALPHABET.length];
   }

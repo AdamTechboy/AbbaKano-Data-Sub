@@ -7,16 +7,6 @@
 .vscode
 dist
 web-build
-stitch_abbakano_data_sub
-stitch_abbakano_data_sub/**
-scripts/*.txt
-scripts/*.html
-scripts/*.json
-scripts/analyze_stitch_html.js
-scripts/copy_screen_assets.js
-scripts/dump_all_screens.js
-scripts/extract_home.js
-scripts/inventory_screens.js
 scratch_*.py
 patch_*.py
 *.py
