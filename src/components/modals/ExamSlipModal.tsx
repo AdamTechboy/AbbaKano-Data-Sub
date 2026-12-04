@@ -77,7 +77,7 @@ export const ExamSlipModal: React.FC<ExamSlipModalProps> = ({
       const voucherList = voucher.vouchers && voucher.vouchers.length > 0 ? voucher.vouchers : [{ pin: voucher.pin, serialNumber: voucher.serialNumber }];
       const pinLines = voucherList.map((v, i) => `[Voucher ${i + 1}]\nPIN: ${v.pin}\n${v.serialNumber ? `Serial: ${v.serialNumber}\n` : ''}`).join('\n');
 
-      const message = `--- ABBA KANO ${examBody} EXAM VOUCHER ---\n` +
+      const message = `--- TBC VTU ${examBody} EXAM VOUCHER ---\n` +
         `Package: ${voucher.planLabel || `${examBody} e-PIN`}\n` +
         `Reference: ${voucher.reference || 'N/A'}\n` +
         `Candidate Phone: ${voucher.candidatePhone || 'N/A'}\n` +
@@ -86,7 +86,7 @@ export const ExamSlipModal: React.FC<ExamSlipModalProps> = ({
         `\n${pinLines}\n` +
         `Portal: ${voucher.portalUrl || 'waecdirect.org'}\n` +
         `Instructions: ${voucher.instructions || 'Use PIN and Serial to check result on the official portal.'}\n` +
-        `Issued by AbbaKano Data Sub App`;
+        `Issued by TBC VTU`;
 
       await Share.share({
         message,
