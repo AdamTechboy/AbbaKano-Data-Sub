@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "AbbaKano DataSub",
-    "slug": "abbakano_data_sub_app",
-    "version": "1.0.6",
+    "name": "TBC VTU",
+    "slug": "tbc-vtu",
+    "version": "1.0.0",
     "orientation": "default",
-    "icon": "./assets/images/icon.png",
-    "scheme": "abbakanodatasubapp",
+    "icon": "./assets/images/tbc-app-icon.png",
+    "scheme": "tbcvtu",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.techboycopy.vtu"
     },
     "android": {
-      "package": "com.abbakano.datasub",
-      "versionCode": 7,
+      "package": "com.techboycopy.vtu",
+      "versionCode": 1,
       "edgeToEdgeEnabled": true,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
@@ -24,15 +24,15 @@
         "android.permission.USE_FINGERPRINT"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#01197D",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png"
+        "backgroundColor": "#E5E9E8",
+        "foregroundImage": "./assets/images/tbc-android-foreground.png",
+        "backgroundImage": "./assets/images/tbc-android-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/tbc-favicon.png"
     },
     "plugins": [
       "./plugins/withR8Optimizations",
@@ -41,8 +41,8 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#07090E",
-          "image": "./assets/images/splash-icon.png",
+          "backgroundColor": "#E5E9E8",
+          "image": "./assets/images/tbc-splash.png",
           "imageWidth": 200
         }
       ],
@@ -64,10 +64,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "7e7ea0d0-fa18-464c-a440-b4f2612f4520"
-      }
+      "router": {}
     }
   }
 }
