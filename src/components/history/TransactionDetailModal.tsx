@@ -65,7 +65,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
 
   const handleShareReceipt = async () => {
     try {
-      const summary = `--- ABBA KANO TRANSACTION RECEIPT ---\n` +
+      const summary = `--- TBC VTU TRANSACTION RECEIPT ---\n` +
         `Service: ${transaction.title}\n` +
         `Beneficiary: ${transaction.recipient}\n` +
         `Amount: ₦${transaction.amount.toLocaleString()}\n` +

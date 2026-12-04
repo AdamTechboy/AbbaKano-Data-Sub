@@ -43,7 +43,7 @@ export const ReceiptModal: React.FC = () => {
 
   const handleShareGeneric = async () => {
     try {
-      const summary = `--- ABBA KANO RECEIPT ---\n` +
+      const summary = `--- TBC VTU RECEIPT ---\n` +
         `Service: ${activeReceipt.title}\n` +
         `Beneficiary: ${activeReceipt.recipient}\n` +
         `Amount: ₦${activeReceipt.amount.toLocaleString()}\n` +
@@ -182,7 +182,7 @@ export const ReceiptModal: React.FC = () => {
 
               <View style={styles.detailRow}>
                 <Text style={styles.detailLabel}>Payment Method</Text>
-                <Text style={styles.detailVal}>AbbaKano Wallet</Text>
+                <Text style={styles.detailVal}>TBC VTU Wallet</Text>
               </View>
 
               <View style={styles.divider} />
