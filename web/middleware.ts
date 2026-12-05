@@ -2,9 +2,9 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 /**
- * Lightweight middleware: refreshes the Supabase session cookie and applies a
- * cheap page-level auth gate. Role checks (admin/agent) happen server-side in
- * layouts and route handlers — middleware only checks session existence.
+ * Middleware refreshes Supabase cookies and applies a lightweight session gate.
+ * Admin authorization is checked separately by the protected admin layout and
+ * every admin API handler.
  */
 const PROTECTED_PREFIXES = [
   '/dashboard',
@@ -23,12 +23,19 @@ const PROTECTED_PREFIXES = [
 
 export async function middleware(request: NextRequest) {
   const { response, user } = await updateSession(request);
-
   const path = request.nextUrl.pathname;
-  const needsAuth = PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+
+  // The admin login page must remain reachable without an existing session.
+  const isAdminLogin = path === '/admin/login' || path.startsWith('/admin/login/');
+  const needsAuth = !isAdminLogin && PROTECTED_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
+
   if (needsAuth && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/login';
+    url.pathname = path === '/admin' || path.startsWith('/admin/')
+      ? '/admin/login'
+      : '/login';
     url.searchParams.set('next', path);
     return NextResponse.redirect(url);
   }
