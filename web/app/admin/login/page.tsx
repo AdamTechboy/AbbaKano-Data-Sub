@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-900 px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-base font-black text-white">AK</span>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-base font-black text-white">TBC</span>
           <h1 className="mt-3 text-lg font-bold text-white">Administrator sign-in</h1>
           <p className="mt-1 text-sm text-slate-400">Roles are verified against the admin_roles table.</p>
         </div>
