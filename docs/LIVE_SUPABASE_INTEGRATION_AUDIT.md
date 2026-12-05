@@ -40,7 +40,7 @@ Important live-schema contracts:
 - wallet_transactions uses entry_type, amount, balance_before, and balance_after; it does not use direction, movement_type, amount_kobo, balance_before_kobo, or balance_after_kobo.
 - The live payment table is payment_transactions. The application expects payment_intents and payment_webhook_events.
 - The live VTU table uses amount, fee, total_amount, service_type, recipient, reference, idempotency_key, provider_reference, request_payload, and response_payload. The application uses several different names and expects additional fields.
-- The live wallet mutation function is apply_wallet_entry(...), not wallet_debit(...) or wallet_credit(...).
+- The live wallet mutation function is public.apply_wallet_entry(p_user_id uuid, p_entry_type wallet_entry_type, p_amount numeric, p_reference text, p_description text, p_metadata jsonb), returning wallet_id, transaction_id, balance_before, and balance_after. It is SECURITY DEFINER. Its wallet_entry_type enum currently contains credit, debit, refund, commission, and adjustment. It is not interchangeable with the app's wallet_debit(...) or wallet_credit(...) calls.
 
 These differences are functional blockers, not cosmetic naming differences. The application must be adapted to the live schema or a separately reviewed additive compatibility migration must be designed. No such compatibility migration has been applied.
 
