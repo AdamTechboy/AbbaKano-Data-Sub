@@ -18,7 +18,15 @@ import { DatabaseNotConfiguredError } from '@/server/database/db';
 type GuardResult<T> = { subject: T } | { response: NextResponse };
 
 export async function requireUser(req: NextRequest): Promise<GuardResult<SessionUser>> {
-  const user = await getSessionUser(req);
+  let user: SessionUser | null;
+  try {
+    user = await getSessionUser(req);
+  } catch (err) {
+    if (err instanceof DatabaseNotConfiguredError) {
+      return { response: fail('SETUP_REQUIRED', 'Database is not configured yet.', 503) };
+    }
+    throw err;
+  }
   if (!user) {
     return { response: fail('UNAUTHENTICATED', 'You need to sign in to continue.', 401) };
   }
