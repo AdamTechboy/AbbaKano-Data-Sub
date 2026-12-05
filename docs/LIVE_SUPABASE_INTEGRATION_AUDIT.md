@@ -76,17 +76,42 @@ Paystack is not configured. The VTU provider remains sandbox. No live deposits o
 8. Add and execute tests for registration, login, admin authorization, wallet credit/debit, insufficient funds, idempotency, provider success/failure/pending, refunds, and webhook replay.
 9. Verify RLS, Supabase security findings, Vercel environment configuration, and production deployment settings before launch.
 
+
+## Integration fixes committed on the working branch
+
+The following code-only fixes have been made on `integration/live-supabase-alignment`:
+
+- `web/server/auth/session.ts` now reads only profile columns that exist in the live schema. Since the live profile table does not store KYC/email/phone verification flags, the app reports conservative defaults rather than assuming verification.
+- Admin role lookup now uses the existing `admin_roles.user_id` and `role` fields. A role row is treated as active because the live table has no `is_active` field.
+- `web/app/api/v1/admin/stats/route.ts` now queries live table/column names and converts NGN numeric amounts to the existing API's kobo response units. It reports zero pending withdrawals because the live schema has no withdrawal table; this is a temporary honest fallback, not withdrawal functionality.
+- `web/server/auth/guards.ts` returns a clear 503 setup-required response when the direct database connection is not configured.
+
+These are compatibility fixes, not a complete backend port.
+
+## Additional schema gaps confirmed
+
+The app still expects tables that are absent from the live schema, including:
+
+- `pin_secrets`, `idempotency_records`, `networks`, `agent_levels`, `pricing_rules`, `app_settings`
+- `ledger_accounts`, `ledger_entries`, `payment_intents`, `payment_webhook_events`, `withdrawal_requests`, `user_virtual_accounts`
+- `commission_rules`, `referral_rewards`, `referral_config`, `agent_relationships`, `kyc_profiles`
+
+Several existing tables also use materially different columns and units. In particular, the wallet and VTU purchase paths are not safe to enable until a reviewed compatibility migration or a proper service-layer rewrite is completed. Do not configure real wallet funding, run purchases, or test wallet mutations against the live project yet.
+
+## Latest code verification
+
+The original preview deployment for commit `01d2b4e` reached Vercel READY and passed the Next.js production build and TypeScript validation. Later integration commits include the additional fixes above; their preview deployment is still queued and has not yet been verified. Vercel's build log reported that linting was skipped, and the repository currently has no GitHub Actions workflow configured to run Vitest automatically.
+
+The preview environment currently contains only the public Supabase URL and publishable key for the integration branch. No server-side database URL or service-role key is configured. Never expose those secrets in client-side variables, source control, or chat.
+
 ## Current launch blockers
 
-- The app's SQL schema differs materially from the live Supabase schema.
-- The app's direct PostgreSQL backend requires DATABASE_URL, which is not configured.
-- Privileged API code requires SUPABASE_SERVICE_ROLE_KEY, which is not configured.
-- Wallet code calls nonexistent wallet_debit/wallet_credit functions rather than the live apply_wallet_entry function.
-- Payment code expects payment_intents and payment_webhook_events, which do not exist in the live schema.
-- Wallet and VTU API queries use columns that do not exist in the live schema.
-- Admin API routes need a complete authorization and schema review.
-- Vitest has not yet been executed against this branch.
-- Supabase Auth leaked-password protection is disabled; enable it before launch.
-- Paystack and a production VTU aggregator are intentionally not configured.
+- The application still expects several tables and columns that do not exist in the live Supabase schema.
+- Wallet and VTU purchase operations are not integrated safely with the live wallet ledger.
+- Server-only database environment variables are not configured in Vercel.
+- Paystack is not configured by design.
+- No real VTU aggregator is selected by design.
+- The latest preview deployment is queued; the older READY deployment does not include the latest code fixes.
+- The existing unit tests are not a substitute for end-to-end tests against an isolated test environment.
 
-This is an integration audit, not a claim that the platform is launch-ready.
+This file is an integration audit, not a claim that the platform is launch-ready.
