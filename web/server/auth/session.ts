@@ -68,12 +68,9 @@ export async function loadSessionUser(userId: string): Promise<SessionUser | nul
     phone: string;
     full_name: string;
     status: SessionUser['status'];
-    kyc_status: string;
     referral_code: string;
-    email_verified: boolean;
-    phone_verified: boolean;
   }>(
-    `SELECT id, email, phone, full_name, status, kyc_status, referral_code, email_verified, phone_verified
+    `SELECT id, email, phone, full_name, status, referral_code
        FROM profiles WHERE id = $1 LIMIT 1`,
     [userId]
   );
@@ -84,10 +81,12 @@ export async function loadSessionUser(userId: string): Promise<SessionUser | nul
     phone: row.phone || null,
     fullName: row.full_name || null,
     status: row.status,
-    kycStatus: row.kyc_status || 'none',
+    // The live profile schema does not store KYC or verification flags yet.
+    // Never infer verification from a missing column; keep these conservative.
+    kycStatus: 'none',
     referralCode: row.referral_code || null,
-    emailVerified: row.email_verified,
-    phoneVerified: row.phone_verified,
+    emailVerified: false,
+    phoneVerified: false,
   };
 }
 
@@ -96,12 +95,15 @@ export function isBlocked(user: SessionUser): boolean {
 }
 
 export async function getAdminIdentity(userId: string): Promise<AdminIdentity | null> {
-  const row = await queryOne<{ user_id: string; role: AdminIdentity['role']; is_active: boolean }>(
-    `SELECT user_id, role, is_active FROM admin_roles WHERE user_id = $1 LIMIT 1`,
+  // The live admin_roles table has no is_active column. Presence of a role
+  // row is the current authorization source; revocation is performed by
+  // removing that row. Keep isActive in the app contract for UI compatibility.
+  const row = await queryOne<{ user_id: string; role: AdminIdentity['role'] }>(
+    `SELECT user_id, role FROM admin_roles WHERE user_id = $1 LIMIT 1`,
     [userId]
   );
-  if (!row || !row.is_active) return null;
-  return { userId: row.user_id, role: row.role, isActive: row.is_active };
+  if (!row) return null;
+  return { userId: row.user_id, role: row.role, isActive: true };
 }
 
 /** Roles allowed to reach a given admin module. */
