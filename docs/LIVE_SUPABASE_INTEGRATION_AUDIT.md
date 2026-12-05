@@ -86,6 +86,7 @@ Paystack is not configured. The VTU provider remains sandbox. No live deposits o
 - Wallet and VTU API queries use columns that do not exist in the live schema.
 - Admin API routes need a complete authorization and schema review.
 - Vitest has not yet been executed against this branch.
+- Supabase Auth leaked-password protection is disabled; enable it before launch.
 - Paystack and a production VTU aggregator are intentionally not configured.
 
 This is an integration audit, not a claim that the platform is launch-ready.
